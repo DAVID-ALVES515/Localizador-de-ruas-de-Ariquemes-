@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#08090c">
+<title>Localizador de Setores | Ariquemes - RO</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Paleta RotaSmart Motoboy: escuro por padrão, claro se o sistema estiver em claro */
+:root{
+  --bg:#08090c;--card:#111318;--card2:#171a21;--border:#252932;
+  --accent:#ff9d00;--accent2:#e88900;
+  --green:#22c55e;--red:#ef4444;--blue:#38bdf8;--purple:#a78bfa;
+  --text:#f8fafc;--muted:#94a3b8;
+  --glow:rgba(255,157,0,.18);--shadow:0 18px 40px rgba(0,0,0,.45);
+}
+@media (prefers-color-scheme: light){
+  :root{
+    --bg:#f4f6f8;--card:#ffffff;--card2:#f8fafc;--border:#dce2e8;
+    --text:#18212b;--muted:#667382;
+    --glow:rgba(255,157,0,.14);--shadow:0 18px 40px rgba(15,23,42,.12);
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background:var(--bg);color:var(--text);
+  font-family:'Poppins',system-ui,Arial,sans-serif;min-height:100vh;
+  background-image:radial-gradient(900px 380px at 50% -120px,var(--glow),transparent 70%);
+  background-repeat:no-repeat;
+}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+
+/* Cabeçalho */
+header{padding:34px 0 10px}
+.brand{display:inline-flex;align-items:center;gap:8px;font-size:11px;letter-spacing:2.4px;color:var(--accent);font-weight:700;text-transform:uppercase}
+.brand::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px rgba(255,157,0,.2)}
+h1{font-size:clamp(26px,5vw,38px);font-weight:800;margin:10px 0 6px;letter-spacing:-.5px}
+.subtitle{margin:0;color:var(--muted);font-size:14px}
+
+/* Painel de busca */
+.panel{
+  margin-top:22px;background:var(--card);border:1px solid var(--border);
+  border-radius:20px;padding:16px;box-shadow:var(--shadow);
+  display:grid;grid-template-columns:1fr 250px;gap:12px;position:relative;z-index:5;
+}
+.field{position:relative}
+.field svg{position:absolute;left:15px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--muted);pointer-events:none}
+.field input{
+  width:100%;height:52px;padding:0 44px 0 44px;border:1px solid var(--border);border-radius:14px;
+  background:var(--card2);color:var(--text);font:500 15px 'Poppins',system-ui,sans-serif;outline:none;transition:border-color .2s,box-shadow .2s;
+}
+.field input::placeholder{color:var(--muted);font-weight:400}
+.field input:focus{border-color:var(--accent);box-shadow:0 0 0 4px rgba(255,157,0,.18)}
+.clear{
+  position:absolute;right:10px;top:50%;transform:translateY(-50%);width:30px;height:30px;border:0;border-radius:10px;
+  background:transparent;color:var(--muted);cursor:pointer;display:none;align-items:center;justify-content:center;font-size:18px;
+}
+.clear.show{display:flex}
+.clear:hover{color:var(--text);background:var(--border)}
+
+/* Menu suspenso no estilo do app */
+.dd{position:relative}
+.dd-btn{
+  width:100%;height:52px;padding:0 14px 0 16px;border:1px solid var(--border);border-radius:14px;background:var(--card2);color:var(--text);
+  font:600 14px 'Poppins',system-ui,sans-serif;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;text-align:left;
+  transition:border-color .2s,box-shadow .2s;
+}
+.dd-btn:hover{border-color:var(--accent)}
+.dd-btn:focus-visible,.dd.open .dd-btn{outline:none;border-color:var(--accent);box-shadow:0 0 0 4px rgba(255,157,0,.18)}
+.dd-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dd-chev{flex:0 0 auto;width:18px;height:18px;color:var(--accent);transition:transform .25s}
+.dd.open .dd-chev{transform:rotate(180deg)}
+.dd-menu{
+  position:absolute;top:calc(100% + 8px);left:0;right:0;min-width:260px;max-height:340px;overflow:auto;
+  background:var(--card);border:1px solid var(--border);border-radius:16px;padding:6px;box-shadow:var(--shadow);
+  opacity:0;transform:translateY(-6px) scale(.98);transform-origin:top;pointer-events:none;transition:opacity .18s,transform .18s;
+}
+.dd.open .dd-menu{opacity:1;transform:none;pointer-events:auto}
+.dd-opt{
+  width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:0;border-radius:11px;
+  background:transparent;color:var(--text);font:500 14px 'Poppins',system-ui,sans-serif;cursor:pointer;text-align:left;
+}
+.dd-opt:hover,.dd-opt:focus-visible{background:var(--card2);outline:none}
+.dd-opt .n{font-size:12px;color:var(--muted);font-weight:600;flex:0 0 auto}
+.dd-opt.sel{color:var(--accent);font-weight:700}
+.dd-opt.sel .n{color:var(--accent)}
+.dd-opt.sel::after{content:"";width:6px;height:6px;border-radius:50%;background:var(--accent);margin-left:8px;flex:0 0 auto}
+.dd-opt.sel .n{margin-left:auto}
+.dd-menu::-webkit-scrollbar{width:6px}
+.dd-menu::-webkit-scrollbar-thumb{background:var(--border);border-radius:6px}
+
+/* Estatísticas */
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin:18px 2px 4px}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:999px;background:var(--card);border:1px solid var(--border);font-size:12.5px;font-weight:600;color:var(--muted)}
+.chip b{color:var(--text);font-weight:700}
+.chip i{width:7px;height:7px;border-radius:50%;background:var(--accent);display:inline-block}
+.chip.blue i{background:var(--blue)}
+.chip.green i{background:var(--green)}
+
+/* Título da lista */
+.list-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:26px 2px 14px;flex-wrap:wrap}
+.list-head h2{font-size:18px;font-weight:700;margin:0;letter-spacing:-.2px}
+#resultLabel{font-size:13px;color:var(--muted);font-weight:500}
+
+/* Cards */
+#results{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.card{
+  background:var(--card);border:1px solid var(--border);border-radius:18px;overflow:hidden;
+  box-shadow:0 6px 18px rgba(0,0,0,.18);animation:rise .35s ease both;display:flex;flex-direction:column;
+}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-bottom:1px solid var(--border);background:var(--card2)}
+.card-head h3{margin:0;font-size:15px;font-weight:700;display:flex;align-items:center;gap:10px;min-width:0}
+.card-head h3 span.bar{width:4px;height:18px;border-radius:4px;background:var(--accent);flex:0 0 auto}
+.card-head h3 span.txt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.count{flex:0 0 auto;font-size:11px;font-weight:700;color:var(--accent);background:rgba(255,157,0,.12);padding:4px 9px;border-radius:999px}
+.card ol{list-style:none;margin:0;padding:6px 0}
+.card li{display:flex;align-items:flex-start;gap:12px;padding:9px 16px;font-size:14px;transition:background .15s}
+.card li:hover{background:var(--card2)}
+.idx{flex:0 0 auto;width:22px;height:22px;border-radius:7px;background:var(--card2);border:1px solid var(--border);color:var(--muted);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.li-body{min-width:0;flex:1}
+.li-name{font-weight:500;word-break:break-word}
+.li-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.tag{font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:999px;letter-spacing:.2px}
+.tag.dup{background:rgba(239,68,68,.15);color:var(--red)}
+.tag.bad{background:rgba(239,68,68,.22);color:var(--red);border:1px solid rgba(239,68,68,.45)}
+.tag.check{background:rgba(255,157,0,.15);color:var(--accent)}
+.also{font-size:11px;color:var(--muted);margin-top:4px;display:block}
+
+/* Botões de mapa */
+.map-btn{display:inline-flex;align-items:center;gap:5px;flex:0 0 auto;padding:5px 10px;border-radius:999px;border:1px solid var(--border);background:var(--card2);color:var(--accent);font:600 11px 'Poppins',system-ui,sans-serif;text-decoration:none;white-space:nowrap;transition:border-color .2s,background .2s,transform .15s}
+.map-btn:hover{border-color:var(--accent);background:rgba(255,157,0,.12)}
+.map-btn:active{transform:scale(.97)}
+.map-btn:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(255,157,0,.25)}
+.map-btn svg{width:13px;height:13px;flex:0 0 auto}
+.card-head .map-btn{margin-left:auto}
+.li-map{margin-top:1px}
+/* Navegação para o setor */
+.nm-link{cursor:pointer;transition:color .15s}
+.sec-prefix{color:var(--accent);font-weight:600;font-size:12px}
+.sec-prefix.dup{color:var(--red)}
+.nm-link:hover{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.also{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;align-items:center}
+.also-link{font:600 11px 'Poppins',system-ui,sans-serif;color:var(--accent);background:var(--card2);border:1px solid var(--border);border-radius:999px;padding:3px 9px;cursor:pointer;transition:border-color .2s,background .2s}
+.also-link:hover{border-color:var(--accent);background:rgba(255,157,0,.12)}
+.card li.hl{background:rgba(255,157,0,.16);box-shadow:inset 3px 0 0 var(--accent)}
+.empty{grid-column:1/-1;background:var(--card);border:1px dashed var(--border);border-radius:18px;padding:36px 20px;text-align:center;color:var(--muted)}
+.empty b{display:block;color:var(--text);font-size:15px;margin-bottom:4px}
+
+.note{
+  margin:22px 0 10px;padding:14px 16px;background:var(--card);border:1px solid var(--border);border-radius:16px;
+  color:var(--muted);font-size:12.5px;line-height:1.6;display:flex;gap:12px;align-items:flex-start;
+}
+.note svg{flex:0 0 auto;width:18px;height:18px;color:var(--accent);margin-top:2px}
+.note strong{color:var(--text)}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:22px 0 34px}
+
+@media(max-width:640px){
+  .panel{grid-template-columns:1fr}
+  header{padding-top:24px}
+  #results{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">RotaSmart Motoboy · Ariquemes / RO</div>
+    <h1>Localizador de Setores</h1>
+    <p class="subtitle">Consulte bairros, setores e localidades em um só lugar.</p>
+  </header>
+
+  <section class="panel">
+    <div class="field">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="search" type="search" placeholder="Pesquisar bairro, rua ou localidade" autocomplete="off" aria-label="Pesquisar">
+      <button class="clear" id="clear" aria-label="Limpar pesquisa">×</button>
+    </div>
+
+    <div class="dd" id="dd">
+      <button class="dd-btn" id="ddBtn" type="button" aria-haspopup="listbox" aria-expanded="false">
+        <span class="dd-label" id="ddLabel">Todos os setores e bairros</span>
+        <svg class="dd-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <div class="dd-menu" id="ddMenu" role="listbox" aria-label="Setores e bairros"></div>
+    </div>
+  </section>
+
+  <div class="stats">
+    <span class="chip"><i></i><b id="sectorCount">—</b> grupos</span>
+    <span class="chip blue"><i></i><b id="itemCount">—</b> localidades únicas</span>
+    <span class="chip green"><i></i><b id="shownCount">—</b> exibidas</span>
+  </div>
+
+  <div class="list-head">
+    <h2 id="heading">Lista de setores e localidades</h2>
+    <span id="resultLabel"></span>
+  </div>
+
+  <section id="results" aria-live="polite"></section>
+
+  <div class="note">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/></svg>
+    <div><strong>Importante:</strong> esta relação foi organizada a partir das imagens enviadas. Os nomes são bairros, setores, avenidas ou localidades identificadas nas imagens, não endereços completos com rua e número. Itens marcados como <strong>duplicado</strong> aparecem em mais de um setor e precisam de confirmação. Itens marcados como <strong>conferir</strong> têm grafia incerta na transcrição.</div>
+  </div>
+</div>
+
+<footer>Localizador de Setores · Ariquemes – Rondônia</footer>
+
+<script>
+const data = [
+["Setor 01",["Rua Piquiá","Rua Ingazeiro","Rua Cerejeira","Rua Paineira","Rua Cacaueiro","Rua Tucumã","Rua Acácias","Rua Seringueira","Rua Sabajaiana","Rua Castanheira","Rua Tanari","Rua Tauba","Rua Mogno"]],
+["Setor 02",["Comunidade Uirapuru","Residencial André Ribeiro","Rua Andorinhas","Rua Jandaías","Rua Juriti","Rua Sabiá","Rua Cardeal","Rua Canário","Rua Guanambi","Rua Maracanã","Rua Beija Flor","Avenida Rio Pardo"]],
+["Setor 03",["Rua Fortaleza","Rua Natal","Rua João Pessoa","Rua Recife","Rua Aracaju","Rua Maceió","Rua Salvador","Rua Vitória","Rua Rio de Janeiro","Rua São Vicente","Rua Curitiba","Rua Florianópolis","Rua Porto Alegre"]],
+["Setor 04",["Comunidade Vitória Régia","Residencial Orquídeas","Rua Papoulas","Rua Flor do Ipê","Rua Jasmim","Rua Buganvília","Rua Lírio","Avenida Vimbere"]],
+["Setor 05",["Rua Rio Grande do Sul","Rua Santa Catarina","Rua Paraná","Rua São Paulo","Rua Minas Gerais","Rua Mato Grosso","Rua Distrito Federal","Rua Goiás","Rua Espírito Santo","Rua Bahia","Rua Sergipe","Rua Rio Grande do Norte","Rua Alagoas"]],
+["Setor 06",["Rua Olavo Bilac","Rua Machado de Assis","Rua Castro Alves","Rua Gonçalves Dias","Rua Graciliano Ramos","Rua José M. Vasconcelos","Rua Monteiro Lobato","Rua Cecília Meireles","Rua Oswaldo de Andrade","Rua Pedro Nava","Rua Gregório de Matos","Rua Euclides da Cunha","Rua Tomás A. Gonzaga"]],
+["Setor 08 Novo",["Rua Presidente Figueiredo","Rua Jânio Quadros","Rua Abel Couto","Rua Cláudio Coutinho","Rua Castelo Branco","Rua Getúlio Vargas","Rua Ernesto Geisel","Rua Elis Regina","Rua John Kennedy","Rua Costa e Silva","Rua Clara Nunes","Rua Rubens Paiva","Rua Luiz Carlos Prestes"]],
+["Setor 08 Velho",["Rua Cirene N. Freitas","Rua José L. B. de Oliveira","Rua Ataíde Dartiballe","Rua Vicente Nascimento","Rua Santos Dumont","Rua Yuri Gagaré","Rua John Kennedy","Rua Martin Luther King","Rua Tomás Edison","Rua Luiz Carlos Prestes"]],
+["Setor 09 de Cima",["Rua Umuarama","Rua Macaúbas","Rua Registro","Rua Caçapava","Rua Triunfo","Rua Lages","Rua Paranavaí","Rua Brusque","Rua Céu Azul","Rua Palmas","Rua Tapejara","Rua Humaitá","Rua São José dos Campos","Rua Carapó","Rua Curruila"]],
+["Setor 09 de Baixo",["Avenida Rio Negro","Rua Rio Branco","Rua Tiradentes","Rua Montes Claros","Rua Sacramento","Rua Macaé","Rua Areias","Rua Mococa","Rua Umuarama","Rua Macaúbas","Rua Registro","Rua Caçapava"]],
+["Setor 10",["Avenida Perimetral Leste","Rua Caracas","Rua Nicarágua","Rua Honduras","Rua Guatemala","Rua El Salvador","Rua Porto Rico","Rua México","Rua Washington","Rua Montreal"]],
+["Setor 11",["Rua Beira Rio","Rua Cora Coralina","Rua Mário Quintana","Rua Albina Sordi","Rua Villa-Lobos","Rua Ricardo Catanhede","Rua Anísio Teixeira","Rua Chico Mendes"]],
+["Setor 12",["Rua Piqui","Rua Pinheiros","Rua Parapanã","Rua Bandarra","Rua Tauari","Rua Peroba","Rua Garrote"]],
+["Setor BNH",["Rua Colorado d'Oeste","Rua Vilhena","Rua Pimenta Bueno","Rua Rolim de Moura","Rua Cacoal","Rua Presidente Médici","Rua Alvorada d'Oeste","Rua Ji-Paraná"]],
+["Condomínio São Paulo",["Rua Fernandópolis","Rua Andradina","Rua Santo André","Rua Jacareí","Rua Mogi das Cruzes","Rua Americana","Rua Guarujá","Rua Marília"]],
+["Colonial",["Rua Álvares de Azevedo","Rua Casimiro de Abreu","Rua Rui Barbosa","Rua Basílio da Gama","Rua Joaquim M. Macedo","Rua Érico Veríssimo","Rua Zélia Gataé"]],
+["Jardim Paraná",["Rua Cascavel","Rua Ibaiti","Rua Apucarana","Rua Cianorte","Rua Araruna","Rua Catanduvas","Rua Londrina","Rua Tapejara","Avenida Corbélia","Rua Cruzeiro do Oeste","Rua Campo Mourão","Rua Toledo"]],
+["Monte Alegre",["Rua Novo Horizonte","Rua Bom Sucesso","Rua Da Prosperidade","Rua Das Nações","Rua Hebert de Souza"]],
+["Jardim Paulista",["Rua Barretos","Rua Matão","Avenida São Paulo","Rua Presidente Prudente","Rua Limeira","Rua Ubatuba","Rua Guarujá"]],
+["Jardim Europa",["Rua Polônia","Rua Finlândia","Rua Áustria","Rua Itália","Rua Suécia","Rua Portugal","Rua Espanha","Rua França"]],
+["Eldorado",["Rua Biografia","Rua Dimitri","Rua Quasar","Rua Ekos","Rua Tarsila","Rua Accordes"]],
+["Rota do Sol",["Rua Cirrus","Rua Canopus","Rua Estrela do Oriente","Rua Três Marias","Rua Estrela d'Alva","Rua Adebarã","Rua Centauro","Rua Cruzeiro do Sul"]],
+["Jardim Alvorada",["Rua Roma","Rua Atenas","Rua Milão","Rua Londres","Rua Madri","Rua Paris","Rua Lisboa","Rua Vitória"]],
+["Jardim América",["Rua Argentina","Rua Suriname","Rua Equador","Rua Panamá","Rua Paraguai","Rua Uruguai","Rua Canadá"]],
+["Gerson Neco",["Rua Lavanda","Rua Florata","Rua Sinfonia"]],
+["São Luiz",["Rua Dália","Rua Cravo","Rua Palmas","Rua Crisântemo","Rua Alecrim"]],
+["Apoio Social",["Rua Cacaulândia","Rua Monte Negro","Rua Alto Paraíso","Rua Rio Crespo","Rua Bom Futuro","Rua Cujubim"]],
+["Jardim Primavera",["Rua Hortência","Rua Tulipa","Rua Violeta","Rua Rosa","Rua Cravo","Rua Dália","Rua Sambambaia"]],
+["Coqueiral",["Rua São Miguel do Guaporé","Rua Mirante da Serra","Rua Vale do Anari","Rua Colina Verde","Rua São Felipe","Rua Violeta"]]
+];
+
+// Nomes cuja grafia precisa de conferência na fonte original
+const toCheck = new Set(["Rua Sabajaiana","Rua Biografia","Rua Accordes","Rua Piqui","Rua Ekos","Rua Tomás Edison","Rua Adebarã","Rua Zélia Gataé","Rua Sambambaia"]);
+
+// Setores cujos endereços estão marcados como incorretos
+const incorrectGroups = ['Jardim Primavera'];
+
+// Mapa: nome -> lista de grupos onde aparece
+const where = {};
+data.forEach(g => g[1].forEach(n => { (where[n] = where[n] || []).push(g[0]); }));
+
+const $ = id => document.getElementById(id);
+const search = $('search'), clearBtn = $('clear'), dd = $('dd'), ddBtn = $('ddBtn'), ddMenu = $('ddMenu'), ddLabel = $('ddLabel'), results = $('results');
+const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+let selected = '';
+
+/* Menu suspenso */
+function buildMenu(){
+  const all = [{value:'', label:'Todos os setores e bairros', n:data.length}]
+    .concat(data.map((g,i)=>({value:String(i), label:g[0], n:g[1].length})));
+  ddMenu.innerHTML = '';
+  all.forEach(o=>{
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'dd-opt' + (o.value === selected ? ' sel' : '');
+    b.setAttribute('role','option'); b.dataset.value = o.value;
+    b.setAttribute('aria-selected', o.value === selected ? 'true' : 'false');
+    const t = document.createElement('span'); t.textContent = o.label;
+    const n = document.createElement('span'); n.className = 'n'; n.textContent = o.value === '' ? '' : o.n;
+    b.appendChild(t); b.appendChild(n);
+    b.addEventListener('click', ()=>{ choose(o.value); });
+    ddMenu.appendChild(b);
+  });
+}
+function openMenu(open){
+  dd.classList.toggle('open', open);
+  ddBtn.setAttribute('aria-expanded', String(open));
+  if(open){ const cur = ddMenu.querySelector('.sel'); if(cur) cur.scrollIntoView({block:'nearest'}); }
+}
+function choose(value){
+  selected = value;
+  ddLabel.textContent = value === '' ? 'Todos os setores e bairros' : data[Number(value)][0];
+  buildMenu(); openMenu(false); render();
+  ddBtn.focus();
+}
+ddBtn.addEventListener('click', e => { e.stopPropagation(); openMenu(!dd.classList.contains('open')); });
+document.addEventListener('click', e => { if(!dd.contains(e.target)) openMenu(false); });
+document.addEventListener('keydown', e => { if(e.key === 'Escape') openMenu(false); });
+
+/* Busca */
+search.addEventListener('input', ()=>{ clearBtn.classList.toggle('show', search.value.length > 0); render(); });
+clearBtn.addEventListener('click', ()=>{ search.value=''; clearBtn.classList.remove('show'); search.focus(); render(); });
+
+const PIN_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
+function mapUrl(place){
+  return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(place + ', Ariquemes - RO, Brasil');
+}
+function mapButton(place, label){
+  const a = document.createElement('a');
+  a.className = 'map-btn';
+  a.href = mapUrl(place);
+  a.target = '_blank';
+  a.rel = 'noopener noreferrer';
+  a.setAttribute('aria-label', label + ' no mapa');
+  a.title = label + ' no mapa';
+  a.innerHTML = PIN_SVG + '<span>Mapa</span>';
+  return a;
+}
+
+function goToSector(groupName, itemName){
+  const i = data.findIndex(g => g[0] === groupName);
+  if(i < 0) return;
+  search.value = ''; clearBtn.classList.remove('show');
+  selected = String(i);
+  ddLabel.textContent = data[i][0];
+  buildMenu(); render();
+  const target = Array.from(results.querySelectorAll('li')).find(l => l.dataset.name === itemName);
+  const el = target || results.querySelector('article.card');
+  if(el) el.scrollIntoView({behavior:'smooth', block:'center'});
+  if(target){
+    target.classList.add('hl');
+    setTimeout(()=>target.classList.remove('hl'), 2200);
+  }
+}
+
+function render(){
+  const q = norm(search.value.trim());
+  let shown = 0, total = 0;
+  results.innerHTML = '';
+  data.forEach((group, i)=>{
+    if(selected !== '' && selected !== String(i)) return;
+    const items = group[1].filter(name => !q || norm(name).includes(q) || norm(group[0]).includes(q));
+    if(!items.length) return;
+    shown++; total += items.length;
+
+    const card = document.createElement('article'); card.className = 'card';
+    card.style.animationDelay = Math.min(shown*30, 300) + 'ms';
+
+    const head = document.createElement('div'); head.className = 'card-head';
+    const h = document.createElement('h3');
+    h.innerHTML = '<span class="bar"></span><span class="txt"></span>';
+    h.querySelector('.txt').textContent = group[0];
+    const c = document.createElement('span'); c.className = 'count'; c.textContent = items.length;
+    head.appendChild(h); head.appendChild(c); head.appendChild(mapButton(group[0], 'Ver setor')); card.appendChild(head);
+
+    const ol = document.createElement('ol');
+    items.forEach((name, idx)=>{
+      const li = document.createElement('li'); li.dataset.name = name;
+      const num = document.createElement('span'); num.className = 'idx'; num.textContent = idx+1;
+      const body = document.createElement('div'); body.className = 'li-body';
+      const others = where[name].filter(n => n !== group[0]);
+      const isDup = others.length > 0;
+      const nm = document.createElement('div'); nm.className = 'li-name nm-link'; nm.title = 'Ir para o setor';
+      nm.addEventListener('click', ()=>goToSector(group[0], name));
+      const sp = document.createElement('span');
+      sp.className = 'sec-prefix';
+      sp.textContent = group[0] + ' · ';
+      nm.appendChild(sp);
+      nm.appendChild(document.createTextNode(name));
+      body.appendChild(nm);
+
+      if(isDup){
+        const meta = document.createElement('div'); meta.className = 'li-meta';
+        const t = document.createElement('span'); t.className = 'tag dup'; t.textContent = 'duplicado';
+        t.title = 'Também em: ' + others.join(', ');
+        meta.appendChild(t); body.appendChild(meta);
+        const a = document.createElement('div'); a.className = 'also';
+        others.forEach(o=>{
+          const b = document.createElement('button'); b.type = 'button'; b.className = 'also-link';
+          b.textContent = o; b.addEventListener('click', ()=>goToSector(o, name));
+          a.appendChild(b);
+        });
+        body.appendChild(a);
+      }
+
+      if(incorrectGroups.includes(group[0])){
+        const meta = document.createElement('div'); meta.className = 'li-meta';
+        const s = document.createElement('span'); s.className = 'tag bad'; s.textContent = 'incorreto';
+        meta.appendChild(s); body.appendChild(meta);
+      }
+
+      if(toCheck.has(name)){
+        const meta = document.createElement('div'); meta.className = 'li-meta';
+        const s = document.createElement('span'); s.className = 'tag check'; s.textContent = 'conferir';
+        meta.appendChild(s); body.appendChild(meta);
+      }
+      const mb = mapButton(name + ', ' + group[0], 'Ver endereço'); mb.classList.add('li-map'); li.appendChild(num); li.appendChild(body); li.appendChild(mb); ol.appendChild(li);
+    });
+    card.appendChild(ol); results.appendChild(card);
+  });
+
+  $('resultLabel').textContent = shown + ' grupo(s) · ' + total + ' resultado(s)';
+  $('shownCount').textContent = total;
+  if(!shown){
+    const e = document.createElement('div'); e.className = 'empty';
+    e.innerHTML = '<b>Nenhuma localidade encontrada</b>Tente outro nome ou selecione "Todos os setores e bairros".';
+    results.appendChild(e);
+  }
+  $('heading').textContent = q ? 'Resultados da pesquisa' : (selected === '' ? 'Lista de setores e localidades' : data[Number(selected)][0]);
+}
+
+$('sectorCount').textContent = data.length;
+$('itemCount').textContent = Object.keys(where).length;
+buildMenu();
+render();
+</script>
+</body>
+</html>

@@ -148,6 +148,32 @@ h1{font-size:clamp(26px,5vw,38px);font-weight:800;margin:10px 0 6px;letter-spaci
 .also-link{font:600 11px 'Poppins',system-ui,sans-serif;color:var(--accent);background:var(--card2);border:1px solid var(--border);border-radius:999px;padding:3px 9px;cursor:pointer;transition:border-color .2s,background .2s}
 .also-link:hover{border-color:var(--accent);background:rgba(255,157,0,.12)}
 .card li.hl{background:rgba(255,157,0,.16);box-shadow:inset 3px 0 0 var(--accent)}
+/* Botão adicionar e modal */
+header{position:relative}
+.brand{margin-right:118px}
+.add-btn{position:absolute;top:26px;right:0;display:inline-flex;align-items:center;gap:6px;background:var(--accent);color:#08090c;border:0;border-radius:999px;padding:9px 14px;font:700 13px 'Poppins',system-ui,sans-serif;cursor:pointer;box-shadow:0 8px 20px rgba(255,157,0,.25);transition:background .2s,transform .15s}
+.add-btn:hover{background:var(--accent2)}
+.add-btn:active{transform:scale(.97)}
+.add-btn svg{width:15px;height:15px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.modal[hidden]{display:none}
+.modal-box{width:100%;max-width:440px;background:var(--card);border:1px solid var(--border);border-radius:20px;padding:20px;box-shadow:var(--shadow)}
+.modal h2{margin:0 0 14px;font-size:18px;font-weight:700}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:4px;margin-bottom:16px}
+.segbtn{border:0;background:transparent;color:var(--muted);padding:9px;border-radius:9px;font:600 13px 'Poppins',system-ui,sans-serif;cursor:pointer}
+.segbtn.on{background:var(--accent);color:#08090c}
+.fld{margin-bottom:12px}
+.fld label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:600}
+.fld input,.fld select{width:100%;height:46px;border:1px solid var(--border);border-radius:12px;background:var(--card2);color:var(--text);padding:0 12px;font:500 14px 'Poppins',system-ui,sans-serif;outline:none}
+.fld input:focus,.fld select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(255,157,0,.18)}
+.err{color:var(--red);font-size:12.5px;min-height:18px;margin:0 0 10px}
+.actions{display:flex;gap:10px;justify-content:flex-end}
+.btn{padding:10px 16px;border-radius:12px;border:1px solid var(--border);background:var(--card2);color:var(--text);font:600 13px 'Poppins',system-ui,sans-serif;cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#08090c}
+.hidden{display:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.sent-msg{white-space:pre-line;background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:12px;font-size:13px;color:var(--text);margin:0 0 12px;line-height:1.5}
+.sent-hint{font-size:12.5px;color:var(--muted);margin:0 0 14px}
 .empty{grid-column:1/-1;background:var(--card);border:1px dashed var(--border);border-radius:18px;padding:36px 20px;text-align:center;color:var(--muted)}
 .empty b{display:block;color:var(--text);font-size:15px;margin-bottom:4px}
 
@@ -172,7 +198,8 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:22px 0 34px}
     <div class="brand">RotaSmart Motoboy · Ariquemes / RO</div>
     <h1>Localizador de Setores</h1>
     <p class="subtitle">Consulte bairros, setores e localidades em um só lugar.</p>
-  </header>
+    <button class="add-btn" id="addBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Adicionar</button>
+</header>
 
   <section class="panel">
     <div class="field">
@@ -209,28 +236,61 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:22px 0 34px}
   </div>
 </div>
 
+<div class="modal" id="modal" hidden>
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <h2 id="mTitle">Adicionar</h2>
+    <div class="seg">
+      <button type="button" class="segbtn on" data-t="endereco">Endereço</button>
+      <button type="button" class="segbtn" data-t="setor">Setor</button>
+    </div>
+    <form id="addForm" novalidate>
+      <div id="fAddr">
+        <div class="fld"><label for="aName">Nome do endereço</label><input id="aName" placeholder="Ex.: Rua Exemplo" autocomplete="off"></div>
+        <div class="fld"><label for="aSector">Setor</label><select id="aSector"></select></div>
+        <div class="fld"><label for="aPos">Posição (opcional)</label><input id="aPos" type="number" min="1" placeholder="Vazio = fim da lista"></div>
+      </div>
+      <div id="fSector" class="hidden">
+        <div class="fld"><label for="sName">Nome do setor</label><input id="sName" placeholder="Ex.: Setor 13" autocomplete="off"></div>
+      </div>
+      <p class="err" id="err"></p>
+      <div class="actions">
+        <button type="button" class="btn" id="cancel">Cancelar</button>
+        <button type="submit" class="btn primary">Salvar</button>
+      </div>
+    </form>
+    <div id="sentView" class="hidden">
+      <p class="sent-msg" id="sentText"></p>
+      <p class="sent-hint">Toque em "Enviar no WhatsApp" para abrir a conversa com a mensagem pronta.</p>
+      <div class="actions">
+        <button type="button" class="btn" id="doneBtn">Concluir</button>
+        <a id="waLink" class="btn primary" target="_blank" rel="noopener">Enviar no WhatsApp</a>
+      </div>
+    </div>
+  </div>
+</div>
+
 <footer>Localizador de Setores · Ariquemes – Rondônia</footer>
 
 <script>
 const data = [
-["Setor 01",["Rua Piquiá","Rua Ingazeiro","Rua Cerejeira","Rua Paineira","Rua Cacaueiro","Rua Tucumã","Rua Acácias","Rua Seringueira","Rua Sabajaiana","Rua Castanheira","Rua Tanari","Rua Tauba","Rua Mogno"]],
-["Setor 02",["Comunidade Uirapuru","Residencial André Ribeiro","Rua Andorinhas","Rua Jandaías","Rua Juriti","Rua Sabiá","Rua Cardeal","Rua Canário","Rua Guanambi","Rua Maracanã","Rua Beija Flor","Avenida Rio Pardo"]],
+["Setor 01",["Rua Piquiá","Rua Ingazeiro","Rua Cerejeira","Rua Paineira","Rua Cacaueiro","Rua Tucumã","Rua Acácias","Rua Seringueira","Rua Sabuarana","Rua Castanheira","Rua Tanari","Rua Tauba","Rua Mogno"]],
+["Setor 02",["Comunidade Uirapuru","Residencial André Ribeiro","Rua Andorinhas","Rua Jandaías","Rua Juriti","Rua Sabiá","Rua Cardeal","Rua Canário","Rua Guanambi","Rua Maracanã","Rua Beija-Flor","Avenida Rio Pardo"]],
 ["Setor 03",["Rua Fortaleza","Rua Natal","Rua João Pessoa","Rua Recife","Rua Aracaju","Rua Maceió","Rua Salvador","Rua Vitória","Rua Rio de Janeiro","Rua São Vicente","Rua Curitiba","Rua Florianópolis","Rua Porto Alegre"]],
 ["Setor 04",["Comunidade Vitória Régia","Residencial Orquídeas","Rua Papoulas","Rua Flor do Ipê","Rua Jasmim","Rua Buganvília","Rua Lírio","Avenida Vimbere"]],
 ["Setor 05",["Rua Rio Grande do Sul","Rua Santa Catarina","Rua Paraná","Rua São Paulo","Rua Minas Gerais","Rua Mato Grosso","Rua Distrito Federal","Rua Goiás","Rua Espírito Santo","Rua Bahia","Rua Sergipe","Rua Rio Grande do Norte","Rua Alagoas"]],
 ["Setor 06",["Rua Olavo Bilac","Rua Machado de Assis","Rua Castro Alves","Rua Gonçalves Dias","Rua Graciliano Ramos","Rua José M. Vasconcelos","Rua Monteiro Lobato","Rua Cecília Meireles","Rua Oswaldo de Andrade","Rua Pedro Nava","Rua Gregório de Matos","Rua Euclides da Cunha","Rua Tomás A. Gonzaga"]],
-["Setor 08 Novo",["Rua Presidente Figueiredo","Rua Jânio Quadros","Rua Abel Couto","Rua Cláudio Coutinho","Rua Castelo Branco","Rua Getúlio Vargas","Rua Ernesto Geisel","Rua Elis Regina","Rua John Kennedy","Rua Costa e Silva","Rua Clara Nunes","Rua Rubens Paiva","Rua Luiz Carlos Prestes"]],
-["Setor 08 Velho",["Rua Cirene N. Freitas","Rua José L. B. de Oliveira","Rua Ataíde Dartiballe","Rua Vicente Nascimento","Rua Santos Dumont","Rua Yuri Gagaré","Rua John Kennedy","Rua Martin Luther King","Rua Tomás Edison","Rua Luiz Carlos Prestes"]],
+["Setor 08 Novo",["Rua Presidente Figueiredo","Rua Jânio Quadros","Rua Abel Couto","Rua Cláudio Coutinho","Rua Castelo Branco","Rua Getúlio Vargas","Rua Ernesto Geisel","Rua Elis Regina","Rua Costa e Silva","Rua Clara Nunes","Rua Rubens Paiva","Rua Luiz Carlos Prestes"]],
+["Setor 08 Velho",["Rua Cirene N. Freitas","Rua José Leví Borges de Oliveira","Rua Ataíde Dartiballe","Rua Vicente Nascimento","Rua Santos Dumont","Rua Yuri Gagare","Rua John Kennedy","Rua Martin Luther King","Rua Tomás Edison","Rua Luiz Carlos Prestes"]],
 ["Setor 09 de Cima",["Rua Umuarama","Rua Macaúbas","Rua Registro","Rua Caçapava","Rua Triunfo","Rua Lages","Rua Paranavaí","Rua Brusque","Rua Céu Azul","Rua Palmas","Rua Tapejara","Rua Humaitá","Rua São José dos Campos","Rua Carapó","Rua Curruila"]],
 ["Setor 09 de Baixo",["Avenida Rio Negro","Rua Rio Branco","Rua Tiradentes","Rua Montes Claros","Rua Sacramento","Rua Macaé","Rua Areias","Rua Mococa","Rua Umuarama","Rua Macaúbas","Rua Registro","Rua Caçapava"]],
 ["Setor 10",["Avenida Perimetral Leste","Rua Caracas","Rua Nicarágua","Rua Honduras","Rua Guatemala","Rua El Salvador","Rua Porto Rico","Rua México","Rua Washington","Rua Montreal"]],
-["Setor 11",["Rua Beira Rio","Rua Cora Coralina","Rua Mário Quintana","Rua Albina Sordi","Rua Villa-Lobos","Rua Ricardo Catanhede","Rua Anísio Teixeira","Rua Chico Mendes"]],
+["Setor 11",["Rua Beira-Rio","Rua Cora Coralina","Rua Mário Quintana","Rua Albina Sordi","Rua Villa-Lobos","Rua Ricardo Catanhede","Rua Anísio Teixeira","Rua Chico Mendes"]],
 ["Setor 12",["Rua Piqui","Rua Pinheiros","Rua Parapanã","Rua Bandarra","Rua Tauari","Rua Peroba","Rua Garrote"]],
 ["Setor BNH",["Rua Colorado d'Oeste","Rua Vilhena","Rua Pimenta Bueno","Rua Rolim de Moura","Rua Cacoal","Rua Presidente Médici","Rua Alvorada d'Oeste","Rua Ji-Paraná"]],
 ["Condomínio São Paulo",["Rua Fernandópolis","Rua Andradina","Rua Santo André","Rua Jacareí","Rua Mogi das Cruzes","Rua Americana","Rua Guarujá","Rua Marília"]],
-["Colonial",["Rua Álvares de Azevedo","Rua Casimiro de Abreu","Rua Rui Barbosa","Rua Basílio da Gama","Rua Joaquim M. Macedo","Rua Érico Veríssimo","Rua Zélia Gataé"]],
+["Colonial",["Rua Álvares de Azevedo","Rua Casimiro de Abreu","Rua Rui Barbosa","Rua Basílio da Gama","Rua Joaquim M. Macedo","Rua Érico Veríssimo","Rua Zélia Gattai"]],
 ["Jardim Paraná",["Rua Cascavel","Rua Ibaiti","Rua Apucarana","Rua Cianorte","Rua Araruna","Rua Catanduvas","Rua Londrina","Rua Tapejara","Avenida Corbélia","Rua Cruzeiro do Oeste","Rua Campo Mourão","Rua Toledo"]],
-["Monte Alegre",["Rua Novo Horizonte","Rua Bom Sucesso","Rua Da Prosperidade","Rua Das Nações","Rua Hebert de Souza"]],
+["Monte Alegre",["Rua Novo Horizonte","Rua Bom Sucesso","Rua da Prosperidade","Rua das Nações","Rua Herbert de Souza"]],
 ["Jardim Paulista",["Rua Barretos","Rua Matão","Avenida São Paulo","Rua Presidente Prudente","Rua Limeira","Rua Ubatuba","Rua Guarujá"]],
 ["Jardim Europa",["Rua Polônia","Rua Finlândia","Rua Áustria","Rua Itália","Rua Suécia","Rua Portugal","Rua Espanha","Rua França"]],
 ["Eldorado",["Rua Biografia","Rua Dimitri","Rua Quasar","Rua Ekos","Rua Tarsila","Rua Accordes"]],
@@ -245,12 +305,36 @@ const data = [
 ];
 
 // Nomes cuja grafia precisa de conferência na fonte original
-const toCheck = new Set(["Rua Sabajaiana","Rua Biografia","Rua Accordes","Rua Piqui","Rua Ekos","Rua Tomás Edison","Rua Adebarã","Rua Zélia Gataé","Rua Sambambaia"]);
+const toCheck = new Set(["Rua Biografia","Rua Accordes","Rua Ekos","Rua Adebarã","Rua Sambambaia"]);
+
+// Grupos que não são setor: o mapa pesquisa só o nome da rua
+const noSectorGroups = ['Condomínio São Paulo'];
+
+// Nome usado na pesquisa do mapa, quando diferente do nome do grupo
+const mapSectorName = {'Setor 09 de Cima': 'Setor 9', 'Setor 09 de Baixo': 'Setor 9', 'Setor 08 Novo': 'Setor 8', 'Setor 08 Velho': 'Setor 8'};
 
 // Setores cujos endereços estão marcados como incorretos
 const incorrectGroups = ['Jardim Primavera'];
 
 // Mapa: nome -> lista de grupos onde aparece
+// Acréscimos feitos pelo botão Adicionar (salvos neste navegador)
+function loadExtra(){
+  try{ return JSON.parse(localStorage.getItem('localizador_extra')) || {sectors:[],addresses:[]}; }
+  catch(e){ return {sectors:[],addresses:[]}; }
+}
+function saveExtra(ex){ localStorage.setItem('localizador_extra', JSON.stringify(ex)); }
+function applyExtras(){
+  const ex = loadExtra();
+  (ex.sectors||[]).forEach(n => { if(!data.some(g => g[0] === n)) data.push([n, []]); });
+  (ex.addresses||[]).forEach(a => {
+    const g = data.find(x => x[0] === a.group);
+    if(!g || g[1].includes(a.name)) return;
+    const p = Math.min(Math.max(parseInt(a.pos) || g[1].length + 1, 1), g[1].length + 1);
+    g[1].splice(p - 1, 0, a.name);
+  });
+}
+applyExtras();
+
 const where = {};
 data.forEach(g => g[1].forEach(n => { (where[n] = where[n] || []).push(g[0]); }));
 
@@ -388,7 +472,7 @@ function render(){
         const s = document.createElement('span'); s.className = 'tag check'; s.textContent = 'conferir';
         meta.appendChild(s); body.appendChild(meta);
       }
-      const mb = mapButton(name + ', ' + group[0], 'Ver endereço'); mb.classList.add('li-map'); li.appendChild(num); li.appendChild(body); li.appendChild(mb); ol.appendChild(li);
+      const mb = mapButton(noSectorGroups.includes(group[0]) ? name : name + ', ' + (mapSectorName[group[0]] || group[0]), 'Ver endereço'); mb.classList.add('li-map'); li.appendChild(num); li.appendChild(body); li.appendChild(mb); ol.appendChild(li);
     });
     card.appendChild(ol); results.appendChild(card);
   });
@@ -402,6 +486,66 @@ function render(){
   }
   $('heading').textContent = q ? 'Resultados da pesquisa' : (selected === '' ? 'Lista de setores e localidades' : data[Number(selected)][0]);
 }
+
+/* Modal Adicionar */
+const modal = $('modal'), addForm = $('addForm'), errBox = $('err');
+let addType = 'endereco';
+const WA_NUMBER = '5569993925157';
+function setType(t){
+  addType = t;
+  document.querySelectorAll('.segbtn').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+  $('fAddr').classList.toggle('hidden', t !== 'endereco');
+  $('fSector').classList.toggle('hidden', t !== 'setor');
+  errBox.textContent = '';
+}
+document.querySelectorAll('.segbtn').forEach(b => b.addEventListener('click', ()=>setType(b.dataset.t)));
+function openAdd(){
+  const sel = $('aSector'); sel.innerHTML = '';
+  data.forEach(g => { const o = document.createElement('option'); o.value = g[0]; o.textContent = g[0]; sel.appendChild(o); });
+  if(selected !== '') sel.value = data[Number(selected)][0];
+  $('aName').value = ''; $('aPos').value = ''; $('sName').value = '';
+  addForm.classList.remove('hidden');
+  $('sentView').classList.add('hidden');
+  document.querySelector('.seg').classList.remove('hidden');
+  $('mTitle').textContent = 'Adicionar';
+  setType('endereco');
+  modal.hidden = false;
+  setTimeout(()=>$('aName').focus(), 50);
+}
+function closeAdd(){ modal.hidden = true; }
+$('addBtn').addEventListener('click', openAdd);
+$('cancel').addEventListener('click', closeAdd);
+$('doneBtn').addEventListener('click', ()=>location.reload());
+modal.addEventListener('click', e => { if(e.target === modal) closeAdd(); });
+document.addEventListener('keydown', e => { if(e.key === 'Escape' && !modal.hidden) closeAdd(); });
+addForm.addEventListener('submit', e => {
+  e.preventDefault();
+  const ex = loadExtra();
+  let msg = '';
+  if(addType === 'setor'){
+    const n = $('sName').value.trim();
+    if(!n){ errBox.textContent = 'Informe o nome do setor.'; return; }
+    if(data.some(g => norm(g[0]) === norm(n))){ errBox.textContent = 'Já existe um setor com esse nome.'; return; }
+    ex.sectors = ex.sectors || []; ex.sectors.push(n);
+    msg = 'Novo setor no localizador de Ariquemes:\nSetor: ' + n;
+  } else {
+    const n = $('aName').value.trim(), g = $('aSector').value, p = $('aPos').value.trim();
+    if(!n){ errBox.textContent = 'Informe o nome do endereço.'; return; }
+    const grp = data.find(x => x[0] === g);
+    if(!grp){ errBox.textContent = 'Escolha um setor.'; return; }
+    if(grp[1].some(x => norm(x) === norm(n))){ errBox.textContent = 'Este endereço já está nesse setor.'; return; }
+    if(p && (isNaN(p) || Number(p) < 1)){ errBox.textContent = 'A posição deve ser um número maior que zero.'; return; }
+    ex.addresses = ex.addresses || []; ex.addresses.push({name:n, group:g, pos:p ? Number(p) : null});
+    msg = 'Novo endereço no localizador de Ariquemes:\nEndereço: ' + n + '\nSetor: ' + g + '\nPosição: ' + (p || 'fim da lista');
+  }
+  saveExtra(ex);
+  addForm.classList.add('hidden');
+  document.querySelector('.seg').classList.add('hidden');
+  $('sentView').classList.remove('hidden');
+  $('mTitle').textContent = 'Pronto!';
+  $('sentText').textContent = msg;
+  $('waLink').href = 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(msg);
+});
 
 $('sectorCount').textContent = data.length;
 $('itemCount').textContent = Object.keys(where).length;

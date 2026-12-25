@@ -133,7 +133,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:26px 0 10px}
 <body>
 <header class="top"><div class="top-in">
   <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></div>
-  <div><h1>Localizador de Ruas</h1><div class="sub">Ariquemes – RO · v2.0.5</div></div>
+  <div><h1>Localizador de Ruas</h1><div class="sub">Ariquemes – RO · v2.0.6</div></div>
   <div class="sp"></div>
   <button class="icon-btn" id="themeBtn" type="button" aria-label="Alternar tema"></button>
   <button class="add-btn" id="addBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>Adicionar</span></button>
@@ -197,7 +197,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:26px 0 10px}
 </section>
 
 <section class="view" id="view-more">
-  <div class="section-head"><h2>Mais</h2><span>v2.0.5</span></div>
+  <div class="section-head"><h2>Mais</h2><span>v2.0.6</span></div>
   <div class="menu-list">
     <button class="menu-item" id="myItemsBtn" type="button"><span class="mi">＋</span><span><b>Meus adicionados</b><small id="myItemsSub">Endereços e setores salvos neste aparelho</small></span></button>
     <button class="menu-item" id="backupBtn" type="button"><span class="mi">⬇</span><span><b>Exportar backup</b><small>Adicionados, favoritos, recentes e tema em um arquivo</small></span></button>
@@ -214,7 +214,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:26px 0 10px}
   </div>
   <div class="note"><strong>Sobre:</strong> Localizador de Ruas de Ariquemes, no padrão visual do RotaSmart Motoboy. Os adicionados ficam neste aparelho e podem ser enviados como sugestão pelo WhatsApp ao cadastrar. Faça backup antes de trocar de celular ou limpar o navegador.</div>
 </section>
-<footer>Localizador de Ruas · Ariquemes – Rondônia · v2.0.5</footer>
+<footer>Localizador de Ruas · Ariquemes – Rondônia · v2.0.6</footer>
 </main>
 
 <nav class="bottom" aria-label="Navegação principal"><div class="bottom-in">
@@ -273,7 +273,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:26px 0 10px}
 <div class="toast" id="toast" role="status"></div>
 <script>
 'use strict';
-const APP_VERSION='2.0.5';
+const APP_VERSION='2.0.6';
 const WA_NUMBER='5569993925157';
 const BASE_DATA=[["Setor 01", ["Rua Piquiá", "Rua Ingazeiro", "Rua Cerejeira", "Rua Paineira", "Rua Cacaueiro", "Rua Tucumã", "Rua Acácias", "Rua Seringueira", "Rua Sabuarana", "Rua Castanheira", "Rua Tanari", "Rua Tauba", "Rua Mogno"]], ["Setor 02", ["Rua Uirapuru", "Rua André Ribeiro", "Rua Andorinhas", "Rua Jandaías", "Rua Juriti", "Rua Sabiá", "Rua Cardeal", "Rua Canário", "Rua Guanambi", "Rua Maracanã", "Rua Beija-Flor", "Avenida Rio Pardo"]], ["Setor 03", ["Rua Fortaleza", "Rua Natal", "Rua João Pessoa", "Rua Recife", "Rua Aracaju", "Rua Maceió", "Rua Salvador", "Rua Vitória", "Rua Rio de Janeiro", "Rua São Vicente", "Rua Curitiba", "Rua Florianópolis", "Rua Porto Alegre"]], ["Setor 04", ["Comunidade Vitória Régia", "Residencial Orquídeas", "Rua Papoulas", "Rua Flor do Ipê", "Rua Jasmim", "Rua Buganvília", "Rua Lírio", "Avenida Vimbere"]], ["Setor 05", ["Rua Rio Grande do Sul", "Rua Santa Catarina", "Rua Paraná", "Rua São Paulo", "Rua Minas Gerais", "Rua Mato Grosso", "Rua Distrito Federal", "Rua Goiás", "Rua Espírito Santo", "Rua Bahia", "Rua Sergipe", "Rua Rio Grande do Norte", "Rua Alagoas"]], ["Setor 06", ["Rua Olavo Bilac", "Rua Machado de Assis", "Rua Castro Alves", "Rua Gonçalves Dias", "Rua Graciliano Ramos", "Rua José M. Vasconcelos", "Rua Monteiro Lobato", "Rua Cecília Meireles", "Rua Oswaldo de Andrade", "Rua Pedro Nava", "Rua Gregório de Matos", "Rua Euclides da Cunha", "Rua Tomás A. Gonzaga"]], ["Setor 08 Novo", ["Rua Presidente Figueiredo", "Rua Jânio Quadros", "Rua Abel Couto", "Rua Cláudio Coutinho", "Rua Castelo Branco", "Rua Getúlio Vargas", "Rua Ernesto Geisel", "Rua Elis Regina", "Rua Costa e Silva", "Rua Clara Nunes", "Rua Rubens Paiva", "Rua Luiz Carlos Prestes"]], ["Setor 08 Velho", ["Rua Cirene N. Freitas", "Rua José Leví Borges de Oliveira", "Rua Ataíde Dartiballe", "Rua Vicente Nascimento", "Rua Santos Dumont", "Rua Yuri Gagare", "Rua John Kennedy", "Rua Martin Luther King", "Rua Tomás Edison", "Rua Luiz Carlos Prestes"]], ["Setor 09 de Cima", ["Rua Umuarama", "Rua Macaúbas", "Rua Registro", "Rua Caçapava", "Rua Triunfo", "Rua Lages", "Rua Paranavaí", "Rua Brusque", "Rua Céu Azul", "Rua Palmas", "Rua Tapejara", "Rua Humaitá", "Rua São José dos Campos", "Rua Carapó", "Rua Curruila"]], ["Setor 09 de Baixo", ["Avenida Rio Negro", "Rua Rio Branco", "Rua Tiradentes", "Rua Montes Claros", "Rua Sacramento", "Rua Macaé", "Rua Areias", "Rua Mococa", "Rua Umuarama", "Rua Macaúbas", "Rua Registro", "Rua Caçapava"]], ["Setor 10", ["Avenida Perimetral Leste", "Rua Caracas", "Rua Nicarágua", "Rua Honduras", "Rua Guatemala", "Rua El Salvador", "Rua Porto Rico", "Rua México", "Rua Washington", "Rua Montreal"]], ["Setor 11", ["Rua Beira-Rio", "Rua Cora Coralina", "Rua Mário Quintana", "Rua Albina Sordi", "Rua Villa-Lobos", "Rua Ricardo Catanhede", "Rua Anísio Teixeira", "Rua Chico Mendes"]], ["Setor 12", ["Rua Piqui", "Rua Pinheiros", "Rua Parapanã", "Rua Bandarra", "Rua Tauari", "Rua Peroba", "Rua Garrote"]], ["Setor BNH", ["Rua Colorado d'Oeste", "Rua Vilhena", "Rua Pimenta Bueno", "Rua Rolim de Moura", "Rua Cacoal", "Rua Presidente Médici", "Rua Alvorada d'Oeste", "Rua Ji-Paraná"]], ["Condomínio São Paulo", ["Rua Fernandópolis", "Rua Andradina", "Rua Santo André", "Rua Jacareí", "Rua Mogi das Cruzes", "Rua Americana", "Rua Guarujá", "Rua Marília"]], ["Colonial", ["Rua Álvares de Azevedo", "Rua Casimiro de Abreu", "Rua Rui Barbosa", "Rua Basílio da Gama", "Rua Joaquim M. Macedo", "Rua Érico Veríssimo", "Rua Zélia Gattai"]], ["Jardim Paraná", ["Rua Cascavel", "Rua Ibaiti", "Rua Apucarana", "Rua Cianorte", "Rua Araruna", "Rua Catanduvas", "Rua Londrina", "Rua Tapejara", "Avenida Corbélia", "Rua Cruzeiro do Oeste", "Rua Campo Mourão", "Rua Toledo"]], ["Monte Alegre", ["Rua Novo Horizonte", "Rua Bom Sucesso", "Rua da Prosperidade", "Rua das Nações", "Rua Herbert de Souza"]], ["Jardim Paulista", ["Rua Barretos", "Rua Matão", "Avenida São Paulo", "Rua Presidente Prudente", "Rua Limeira", "Rua Ubatuba", "Rua Guarujá"]], ["Jardim Europa", ["Rua Polônia", "Rua Finlândia", "Rua Áustria", "Rua Itália", "Rua Suécia", "Rua Portugal", "Rua Espanha", "Rua França"]], ["Eldorado", ["Rua Biografia", "Rua Dimitri", "Rua Quasar", "Rua Ekos", "Rua Tarsila", "Rua Accordes"]], ["Rota do Sol", ["Rua Cirrus", "Rua Canopus", "Rua Estrela do Oriente", "Rua Três Marias", "Rua Estrela d'Alva", "Rua Adebarã", "Rua Centauro", "Rua Cruzeiro do Sul"]], ["Jardim Alvorada", ["Rua Roma", "Rua Atenas", "Rua Milão", "Rua Londres", "Rua Madri", "Rua Paris", "Rua Lisboa", "Rua Vitória"]], ["Jardim América", ["Rua Argentina", "Rua Suriname", "Rua Equador", "Rua Panamá", "Rua Paraguai", "Rua Uruguai", "Rua Canadá"]], ["Gerson Neco", ["Rua Lavanda", "Rua Florata", "Rua Sinfonia"]], ["São Luiz", ["Rua Dália", "Rua Cravo", "Rua Palmas", "Rua Crisântemo", "Rua Alecrim"]], ["Apoio Social", ["Rua Cacaulândia", "Rua Monte Negro", "Rua Alto Paraíso", "Rua Rio Crespo", "Rua Bom Futuro", "Rua Cujubim"]], ["Jardim Primavera", ["Rua Hortência", "Rua Tulipa", "Rua Violeta", "Rua Rosa", "Rua Cravo", "Rua Dália", "Rua Sambambaia"]], ["Coqueiral", ["Rua São Miguel do Guaporé", "Rua Mirante da Serra", "Rua Vale do Anari", "Rua Colina Verde", "Rua São Felipe", "Rua Violeta"]]];
 const TO_CHECK=new Set(["Rua Biografia", "Rua Accordes", "Rua Ekos", "Rua Adebarã", "Rua Sambambaia"]);
@@ -317,12 +317,24 @@ function rebuildWhere(){where={};data.forEach(g=>g[1].forEach(n=>{(where[n]=wher
 rebuildWhere();
 function isMine(group,name){return extras.addresses.some(a=>a.group===group&&norm(a.name)===norm(name))}
 function isFav(group,name){return favs.some(f=>f.group===group&&norm(f.name)===norm(name))}
-function placeFor(group,name){return NO_SECTOR_GROUPS.includes(group)?name:name+', '+(MAP_SECTOR_NAME[group]||group)}
-function fullAddress(group,name){return name+', '+group+', Ariquemes - RO, Brasil'}
-function groupMapUrl(group){return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((MAP_SECTOR_NAME[group]||group)+', Ariquemes - RO, Brasil')}
-function mapUrl(group,name){return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(placeFor(group,name)+', Ariquemes - RO, Brasil')}
-function routeUrl(group,name){return 'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(placeFor(group,name)+', Ariquemes - RO, Brasil')+'&travelmode=driving'}
-function wazeUrl(group,name){return 'https://waze.com/ul?q='+encodeURIComponent(placeFor(group,name)+', Ariquemes - RO, Brasil')+'&navigate=yes'}
+// Jardim Alvorada: no GPS o bairro consta como Residencial Alvorada; pinos por coordenada/CEP
+const GPS_FIX={
+ 'Jardim Alvorada|Rua Roma':{cep:'76875-504',lat:-9.89347,lng:-63.01796},
+ 'Jardim Alvorada|Rua Atenas':{cep:'76875-506',lat:-9.89282,lng:-63.01798},
+ 'Jardim Alvorada|Rua Milão':{cep:'76875-510',lat:-9.89215,lng:-63.01712},
+ 'Jardim Alvorada|Rua Londres':{cep:'76875-512',lat:-9.8915,lng:-63.01713},
+ 'Jardim Alvorada|Rua Madri':{cep:'76875-513',lat:-9.89084,lng:-63.01714},
+ 'Jardim Alvorada|Rua Paris':{cep:'76875-514',lat:-9.8902,lng:-63.01715},
+ 'Jardim Alvorada|Rua Lisboa':{cep:'76875-516',lat:-9.88954,lng:-63.01717},
+ 'Jardim Alvorada|Rua Vitória':{cep:'',lat:null,lng:null}
+};
+function gpsFix(group,name){return GPS_FIX[group+'|'+name]||null}
+function placeFor(group,name){const f=gpsFix(group,name);if(f)return name+', Residencial Alvorada'+(f.cep?', '+f.cep:'');return NO_SECTOR_GROUPS.includes(group)?name:name+', '+(MAP_SECTOR_NAME[group]||group)}
+function fullAddress(group,name){return placeFor(group,name)+', Ariquemes - RO, Brasil'}
+function groupMapUrl(group){if(group==='Jardim Alvorada')return 'https://www.google.com/maps/search/?api=1&query=-9.8915,-63.01713';return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((MAP_SECTOR_NAME[group]||group)+', Ariquemes - RO, Brasil')}
+function mapUrl(group,name){const f=gpsFix(group,name);if(f&&f.lat)return 'https://www.google.com/maps/search/?api=1&query='+f.lat+','+f.lng;return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(placeFor(group,name)+', Ariquemes - RO, Brasil')}
+function routeUrl(group,name){const f=gpsFix(group,name);const dest=(f&&f.lat)?f.lat+','+f.lng:encodeURIComponent(placeFor(group,name)+', Ariquemes - RO, Brasil');return 'https://www.google.com/maps/dir/?api=1&destination='+dest+'&travelmode=driving'}
+function wazeUrl(group,name){const f=gpsFix(group,name);if(f&&f.lat)return 'https://waze.com/ul?ll='+f.lat+','+f.lng+'&navigate=yes';return 'https://waze.com/ul?q='+encodeURIComponent(placeFor(group,name)+', Ariquemes - RO, Brasil')+'&navigate=yes'}
 const PIN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
 const STAR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.7 5.5 6 .9-4.3 4.2 1 6-5.4-2.8-5.4 2.8 1-6L3.3 9.4l6-.9z"/></svg>';
 function fold(s){
@@ -527,7 +539,8 @@ function openDetail(group,name,pos){
   detail={group,name,pos};addRecent(group,name);
   $('dTitle').textContent=name;
   const others=(where[name]||[]).filter(x=>x!==group);
-  $('dMeta').innerHTML='<strong>'+esc(group)+'</strong> · Ariquemes – RO'+(pos?' · posição '+pos+' na lista do setor':'')+(others.length?'<br>Também aparece em: '+others.map(esc).join(', '):'');
+  const fix=gpsFix(group,name);
+  $('dMeta').innerHTML='<strong>'+esc(group)+'</strong> · Ariquemes – RO'+(pos?' · posição '+pos+' na lista do setor':'')+(fix?'<br>No GPS consta como <strong>Residencial Alvorada</strong>'+(fix.cep?' · CEP '+fix.cep:' · sem CEP/coordenada confirmados')+(fix.lat?' · mapa pelo pino da rua':''):'')+(others.length?'<br>Também aparece em: '+others.map(esc).join(', '):'');
   $('dTags').innerHTML=tagsFor(group,name).map(t=>'<span class="tag '+t[0]+'">'+t[1]+'</span>').join('');
   $('dMap').href=mapUrl(group,name);$('dRoute').href=routeUrl(group,name);$('dWaze').href=wazeUrl(group,name);
   syncDetailFav();

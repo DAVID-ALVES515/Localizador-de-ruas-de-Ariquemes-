@@ -5,7 +5,7 @@ Versão atual: v'+VERSION+' (reformulação completa em 25/12/2026; correções 
 Pesquise ruas, setores e bairros de Ariquemes – RO, descubra em qual setor a rua fica e abra no Google Maps, na rota ou no Waze.
 
 #O que tem
-- 29 setores/bairros, 257 registros, 245 ruas/localidades únicas
+- 29 setores/bairros, 258 registros, 246 ruas/localidades únicas
 - Busca sem acento, com abreviações (Av., R.) e pelo nome do setor
 - Filtro por setor, ordem da lista ou A–Z, filtros rápidos (favoritos, duplicados, conferir, incorretos, meus adicionados)
 - Detalhe da rua: mapa, rota, Waze, copiar, compartilhar e favoritar

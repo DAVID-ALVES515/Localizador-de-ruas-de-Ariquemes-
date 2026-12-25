@@ -2,555 +2,738 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#08090c">
-<title>Localizador de Setores | Ariquemes - RO</title>
+<meta name="description" content="Localizador de ruas, setores e bairros de Ariquemes – RO. Pesquise a rua, descubra o setor e abra no mapa, na rota ou no Waze.">
+<meta property="og:title" content="Localizador de Ruas | Ariquemes – RO">
+<meta property="og:description" content="Pesquise ruas e setores de Ariquemes e abra direto no mapa.">
+<meta property="og:type" content="website">
+<title>Localizador de Ruas | Ariquemes – RO</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-/* Paleta RotaSmart Motoboy: escuro por padrão, claro se o sistema estiver em claro */
-:root{
-  --bg:#08090c;--card:#111318;--card2:#171a21;--border:#252932;
-  --accent:#ff9d00;--accent2:#e88900;
-  --green:#22c55e;--red:#ef4444;--blue:#38bdf8;--purple:#a78bfa;
-  --text:#f8fafc;--muted:#94a3b8;
-  --glow:rgba(255,157,0,.18);--shadow:0 18px 40px rgba(0,0,0,.45);
-}
-@media (prefers-color-scheme: light){
-  :root{
-    --bg:#f4f6f8;--card:#ffffff;--card2:#f8fafc;--border:#dce2e8;
-    --text:#18212b;--muted:#667382;
-    --glow:rgba(255,157,0,.14);--shadow:0 18px 40px rgba(15,23,42,.12);
-  }
-}
-*{box-sizing:border-box}
-html,body{margin:0}
-body{
-  background:var(--bg);color:var(--text);
-  font-family:'Poppins',system-ui,Arial,sans-serif;min-height:100vh;
-  background-image:radial-gradient(900px 380px at 50% -120px,var(--glow),transparent 70%);
-  background-repeat:no-repeat;
-}
+:root{--bg:#08090c;--card:#111318;--card2:#171a21;--soft:#1b1f27;--border:#252932;--accent:#ff9d00;--accent2:#e88900;--on-accent:#1a1200;--green:#22c55e;--red:#ef4444;--blue:#38bdf8;--purple:#a78bfa;--text:#f8fafc;--muted:#9aa7b8;--glow:rgba(255,157,0,.18);--shadow:0 18px 40px rgba(0,0,0,.45);--nav:rgba(13,15,19,.92)}
+:root[data-theme="light"]{--bg:#f4f6f8;--card:#ffffff;--card2:#f8fafc;--soft:#eef2f6;--border:#dce2e8;--text:#18212b;--muted:#5f6d7d;--glow:rgba(255,157,0,.16);--shadow:0 18px 40px rgba(15,23,42,.12);--nav:rgba(255,255,255,.94)}
+@media(prefers-color-scheme:light){:root:not([data-theme]){--bg:#f4f6f8;--card:#ffffff;--card2:#f8fafc;--soft:#eef2f6;--border:#dce2e8;--text:#18212b;--muted:#5f6d7d;--glow:rgba(255,157,0,.16);--shadow:0 18px 40px rgba(15,23,42,.12);--nav:rgba(255,255,255,.94)}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Poppins,system-ui,Arial,sans-serif;min-height:100vh;background-image:radial-gradient(900px 380px at 50% -120px,var(--glow),transparent 70%);background-repeat:no-repeat;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
 .wrap{max-width:1100px;margin:0 auto;padding:0 16px}
-
-/* Cabeçalho */
-header{padding:34px 0 10px}
-.brand{display:inline-flex;align-items:center;gap:8px;font-size:11px;letter-spacing:2.4px;color:var(--accent);font-weight:700;text-transform:uppercase}
-.brand::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px rgba(255,157,0,.2)}
-h1{font-size:clamp(26px,5vw,38px);font-weight:800;margin:10px 0 6px;letter-spacing:-.5px}
-.subtitle{margin:0;color:var(--muted);font-size:14px}
-
-/* Painel de busca */
-.panel{
-  margin-top:22px;background:var(--card);border:1px solid var(--border);
-  border-radius:20px;padding:16px;box-shadow:var(--shadow);
-  display:grid;grid-template-columns:1fr 250px;gap:12px;position:relative;z-index:5;
-}
-.field{position:relative}
-.field svg{position:absolute;left:15px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--muted);pointer-events:none}
-.field input{
-  width:100%;height:52px;padding:0 44px 0 44px;border:1px solid var(--border);border-radius:14px;
-  background:var(--card2);color:var(--text);font:500 15px 'Poppins',system-ui,sans-serif;outline:none;transition:border-color .2s,box-shadow .2s;
-}
-.field input::placeholder{color:var(--muted);font-weight:400}
-.field input:focus{border-color:var(--accent);box-shadow:0 0 0 4px rgba(255,157,0,.18)}
-.clear{
-  position:absolute;right:10px;top:50%;transform:translateY(-50%);width:30px;height:30px;border:0;border-radius:10px;
-  background:transparent;color:var(--muted);cursor:pointer;display:none;align-items:center;justify-content:center;font-size:18px;
-}
-.clear.show{display:flex}
-.clear:hover{color:var(--text);background:var(--border)}
-
-/* Menu suspenso no estilo do app */
-.dd{position:relative}
-.dd-btn{
-  width:100%;height:52px;padding:0 14px 0 16px;border:1px solid var(--border);border-radius:14px;background:var(--card2);color:var(--text);
-  font:600 14px 'Poppins',system-ui,sans-serif;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;text-align:left;
-  transition:border-color .2s,box-shadow .2s;
-}
-.dd-btn:hover{border-color:var(--accent)}
-.dd-btn:focus-visible,.dd.open .dd-btn{outline:none;border-color:var(--accent);box-shadow:0 0 0 4px rgba(255,157,0,.18)}
-.dd-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.dd-chev{flex:0 0 auto;width:18px;height:18px;color:var(--accent);transition:transform .25s}
-.dd.open .dd-chev{transform:rotate(180deg)}
-.dd-menu{
-  position:absolute;top:calc(100% + 8px);left:0;right:0;min-width:260px;max-height:340px;overflow:auto;
-  background:var(--card);border:1px solid var(--border);border-radius:16px;padding:6px;box-shadow:var(--shadow);
-  opacity:0;transform:translateY(-6px) scale(.98);transform-origin:top;pointer-events:none;transition:opacity .18s,transform .18s;
-}
-.dd.open .dd-menu{opacity:1;transform:none;pointer-events:auto}
-.dd-opt{
-  width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:0;border-radius:11px;
-  background:transparent;color:var(--text);font:500 14px 'Poppins',system-ui,sans-serif;cursor:pointer;text-align:left;
-}
-.dd-opt:hover,.dd-opt:focus-visible{background:var(--card2);outline:none}
-.dd-opt .n{font-size:12px;color:var(--muted);font-weight:600;flex:0 0 auto}
-.dd-opt.sel{color:var(--accent);font-weight:700}
-.dd-opt.sel .n{color:var(--accent)}
-.dd-opt.sel::after{content:"";width:6px;height:6px;border-radius:50%;background:var(--accent);margin-left:8px;flex:0 0 auto}
-.dd-opt.sel .n{margin-left:auto}
-.dd-menu::-webkit-scrollbar{width:6px}
-.dd-menu::-webkit-scrollbar-thumb{background:var(--border);border-radius:6px}
-
-/* Estatísticas */
-.stats{display:flex;gap:8px;flex-wrap:wrap;margin:18px 2px 4px}
-.chip{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:999px;background:var(--card);border:1px solid var(--border);font-size:12.5px;font-weight:600;color:var(--muted)}
-.chip b{color:var(--text);font-weight:700}
-.chip i{width:7px;height:7px;border-radius:50%;background:var(--accent);display:inline-block}
-.chip.blue i{background:var(--blue)}
-.chip.green i{background:var(--green)}
-
-/* Título da lista */
-.list-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:26px 2px 14px;flex-wrap:wrap}
-.list-head h2{font-size:18px;font-weight:700;margin:0;letter-spacing:-.2px}
-#resultLabel{font-size:13px;color:var(--muted);font-weight:500}
-
-/* Cards */
-#results{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
-.card{
-  background:var(--card);border:1px solid var(--border);border-radius:18px;overflow:hidden;
-  box-shadow:0 6px 18px rgba(0,0,0,.18);animation:rise .35s ease both;display:flex;flex-direction:column;
-}
-@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-.card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-bottom:1px solid var(--border);background:var(--card2)}
-.card-head h3{margin:0;font-size:15px;font-weight:700;display:flex;align-items:center;gap:10px;min-width:0}
-.card-head h3 span.bar{width:4px;height:18px;border-radius:4px;background:var(--accent);flex:0 0 auto}
-.card-head h3 span.txt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.count{flex:0 0 auto;font-size:11px;font-weight:700;color:var(--accent);background:rgba(255,157,0,.12);padding:4px 9px;border-radius:999px}
-.card ol{list-style:none;margin:0;padding:6px 0}
-.card li{display:flex;align-items:flex-start;gap:12px;padding:9px 16px;font-size:14px;transition:background .15s}
-.card li:hover{background:var(--card2)}
-.idx{flex:0 0 auto;width:22px;height:22px;border-radius:7px;background:var(--card2);border:1px solid var(--border);color:var(--muted);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:1px}
-.li-body{min-width:0;flex:1}
-.li-name{font-weight:500;word-break:break-word}
-.li-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
-.tag{font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:999px;letter-spacing:.2px}
-.tag.dup{background:rgba(239,68,68,.15);color:var(--red)}
-.tag.bad{background:rgba(239,68,68,.22);color:var(--red);border:1px solid rgba(239,68,68,.45)}
-.tag.check{background:rgba(255,157,0,.15);color:var(--accent)}
-.also{font-size:11px;color:var(--muted);margin-top:4px;display:block}
-
-/* Botões de mapa */
-.map-btn{display:inline-flex;align-items:center;gap:5px;flex:0 0 auto;padding:5px 10px;border-radius:999px;border:1px solid var(--border);background:var(--card2);color:var(--accent);font:600 11px 'Poppins',system-ui,sans-serif;text-decoration:none;white-space:nowrap;transition:border-color .2s,background .2s,transform .15s}
-.map-btn:hover{border-color:var(--accent);background:rgba(255,157,0,.12)}
-.map-btn:active{transform:scale(.97)}
-.map-btn:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(255,157,0,.25)}
-.map-btn svg{width:13px;height:13px;flex:0 0 auto}
-.card-head .map-btn{margin-left:auto}
-.li-map{margin-top:1px}
-/* Navegação para o setor */
-.nm-link{cursor:pointer;transition:color .15s}
-.sec-prefix{color:var(--accent);font-weight:600;font-size:12px}
-.sec-prefix.dup{color:var(--red)}
-.nm-link:hover{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
-.also{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;align-items:center}
-.also-link{font:600 11px 'Poppins',system-ui,sans-serif;color:var(--accent);background:var(--card2);border:1px solid var(--border);border-radius:999px;padding:3px 9px;cursor:pointer;transition:border-color .2s,background .2s}
-.also-link:hover{border-color:var(--accent);background:rgba(255,157,0,.12)}
-.card li.hl{background:rgba(255,157,0,.16);box-shadow:inset 3px 0 0 var(--accent)}
-/* Botão adicionar e modal */
-header{position:relative}
-.brand{margin-right:118px}
-.add-btn{position:absolute;top:26px;right:0;display:inline-flex;align-items:center;gap:6px;background:var(--accent);color:#08090c;border:0;border-radius:999px;padding:9px 14px;font:700 13px 'Poppins',system-ui,sans-serif;cursor:pointer;box-shadow:0 8px 20px rgba(255,157,0,.25);transition:background .2s,transform .15s}
-.add-btn:hover{background:var(--accent2)}
-.add-btn:active{transform:scale(.97)}
-.add-btn svg{width:15px;height:15px}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
-.modal[hidden]{display:none}
-.modal-box{width:100%;max-width:440px;background:var(--card);border:1px solid var(--border);border-radius:20px;padding:20px;box-shadow:var(--shadow)}
-.modal h2{margin:0 0 14px;font-size:18px;font-weight:700}
-.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:4px;margin-bottom:16px}
-.segbtn{border:0;background:transparent;color:var(--muted);padding:9px;border-radius:9px;font:600 13px 'Poppins',system-ui,sans-serif;cursor:pointer}
-.segbtn.on{background:var(--accent);color:#08090c}
-.fld{margin-bottom:12px}
-.fld label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:600}
-.fld input,.fld select{width:100%;height:46px;border:1px solid var(--border);border-radius:12px;background:var(--card2);color:var(--text);padding:0 12px;font:500 14px 'Poppins',system-ui,sans-serif;outline:none}
-.fld input:focus,.fld select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(255,157,0,.18)}
-.err{color:var(--red);font-size:12.5px;min-height:18px;margin:0 0 10px}
-.actions{display:flex;gap:10px;justify-content:flex-end}
-.btn{padding:10px 16px;border-radius:12px;border:1px solid var(--border);background:var(--card2);color:var(--text);font:600 13px 'Poppins',system-ui,sans-serif;cursor:pointer}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:#08090c}
-.hidden{display:none}
-.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
-.sent-msg{white-space:pre-line;background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:12px;font-size:13px;color:var(--text);margin:0 0 12px;line-height:1.5}
-.sent-hint{font-size:12.5px;color:var(--muted);margin:0 0 14px}
-.empty{grid-column:1/-1;background:var(--card);border:1px dashed var(--border);border-radius:18px;padding:36px 20px;text-align:center;color:var(--muted)}
-.empty b{display:block;color:var(--text);font-size:15px;margin-bottom:4px}
-
-.note{
-  margin:22px 0 10px;padding:14px 16px;background:var(--card);border:1px solid var(--border);border-radius:16px;
-  color:var(--muted);font-size:12.5px;line-height:1.6;display:flex;gap:12px;align-items:flex-start;
-}
-.note svg{flex:0 0 auto;width:18px;height:18px;color:var(--accent);margin-top:2px}
+header.top{position:sticky;top:0;z-index:40;background:var(--nav);backdrop-filter:blur(14px);border-bottom:1px solid var(--border)}
+.top-in{max-width:1100px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:12px}
+.logo{width:44px;height:44px;flex:0 0 auto;border-radius:14px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;color:#fff;box-shadow:0 10px 24px var(--glow)}
+.logo svg{width:24px;height:24px}
+.top h1{font-size:17px;line-height:1.15;margin:0}
+.top .sub{font-size:11.5px;color:var(--muted);margin-top:2px}
+.top .sp{flex:1}
+.icon-btn{width:42px;height:42px;border-radius:13px;border:1px solid var(--border);background:var(--card);display:grid;place-items:center}
+.icon-btn svg{width:20px;height:20px}
+.add-btn{border:0;border-radius:13px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--on-accent);font-weight:700;padding:11px 16px;display:inline-flex;gap:7px;align-items:center}
+.add-btn svg{width:17px;height:17px}
+.hero{margin:20px 0 16px;border-radius:24px;padding:24px;background:linear-gradient(145deg,#171a21,#0c0e12);color:#f8fafc;border:1px solid #252932;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;width:340px;height:340px;border-radius:50%;background:radial-gradient(circle,rgba(255,157,0,.35),transparent 65%);right:-110px;top:-150px;pointer-events:none}
+.hero .brand{font-size:11px;letter-spacing:2.4px;color:var(--accent);font-weight:700;text-transform:uppercase;position:relative;z-index:1}
+.hero h2{font-size:clamp(27px,5vw,42px);line-height:1.08;margin:10px 0 8px;position:relative;z-index:1}
+.hero p{color:#b7c2d1;margin:0 0 18px;position:relative;z-index:1}
+.searchbox{position:relative;z-index:1;display:flex;align-items:center;gap:10px;background:#fff;color:#18212b;border-radius:17px;padding:0 8px 0 16px;min-height:58px;box-shadow:0 14px 30px rgba(0,0,0,.28)}
+.searchbox svg{width:21px;height:21px;color:#e88900;flex:0 0 auto}
+.searchbox input{flex:1;min-width:0;border:0;outline:0;background:transparent;font-size:16px;color:#18212b}
+.clear{border:0;background:#eef2f6;width:38px;height:38px;border-radius:12px;font-size:20px;display:none;color:#475569}
+.clear.show{display:block}
+.hero-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px;position:relative;z-index:1}
+.hstat{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:13px}
+.hstat b{font-size:23px;display:block}.hstat span{font-size:11.5px;color:#aebacd}
+.toolbar{display:grid;grid-template-columns:1fr auto;gap:10px;margin:14px 0}
+select.filter{width:100%;min-height:50px;border:1px solid var(--border);background:var(--card);border-radius:15px;padding:0 14px;font-weight:600}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;border:1px solid var(--border);background:var(--card);border-radius:999px;padding:9px 14px;font-size:13px;font-weight:600}
+.chip.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.section-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:20px 0 12px}
+.section-head h2{font-size:19px;margin:0}.section-head span{color:var(--muted);font-size:12.5px;text-align:right}
+.view{display:none}.view.on{display:block;animation:fade .22s ease}
+@keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+#results{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px;align-items:start}
+.card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:16px;box-shadow:0 8px 24px rgba(0,0,0,.08)}
+.card-head{display:flex;align-items:center;gap:9px;margin-bottom:8px}
+.bar{width:5px;height:24px;border-radius:99px;background:var(--accent)}
+.card-head h3{margin:0;font-size:16px;flex:1;min-width:0}
+.count{background:var(--soft);border:1px solid var(--border);border-radius:999px;padding:3px 9px;font-size:12px;font-weight:700}
+.mini-btn{border:1px solid var(--border);background:var(--card2);border-radius:11px;padding:7px 10px;font-size:12px;font-weight:700;display:inline-flex;gap:5px;align-items:center;text-decoration:none;color:var(--text)}
+.mini-btn svg{width:15px;height:15px}.mini-btn.orange{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+ol.streets{list-style:none;margin:0;padding:0}
+li.street{display:flex;gap:11px;align-items:flex-start;padding:11px 4px;border-top:1px solid var(--border);border-radius:12px}
+li.street.hl{background:var(--glow)}
+li.street,.card{scroll-margin-top:86px;scroll-margin-bottom:96px}
+li.street:first-child{border-top:0}
+.idx{flex:0 0 auto;width:30px;height:30px;border-radius:10px;background:var(--soft);display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--muted)}
+.li-body{flex:1;min-width:0}.li-name{font-weight:600;line-height:1.35;cursor:pointer}.li-name:active{color:var(--accent2)}
+.sec-prefix{color:var(--muted);font-weight:500;font-size:12.5px}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+.tag{font-size:10.5px;font-weight:700;border-radius:999px;padding:2px 8px}
+.tag.dup{background:rgba(56,189,248,.16);color:var(--blue)}.tag.check{background:rgba(167,139,250,.18);color:var(--purple)}.tag.bad{background:rgba(239,68,68,.15);color:var(--red)}.tag.mine{background:rgba(34,197,94,.15);color:var(--green)}
+.also{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.also button{border:0;background:transparent;color:var(--blue);font-size:12px;padding:0;text-decoration:underline}
+.street-actions{display:flex;gap:5px;flex:0 0 auto}
+.act{width:36px;height:36px;border-radius:11px;border:1px solid var(--border);background:var(--card2);display:grid;place-items:center;text-decoration:none;color:var(--text)}
+.act svg{width:17px;height:17px}.act.fav-on{color:var(--accent);border-color:var(--accent);background:var(--glow)}
+.empty{background:var(--card);border:1px dashed var(--border);border-radius:20px;padding:34px 20px;text-align:center;color:var(--muted);grid-column:1/-1}
+.empty b{display:block;color:var(--text);font-size:17px;margin-bottom:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:12px}
+.sector-card{text-align:left;background:var(--card);border:1px solid var(--border);border-radius:19px;padding:17px;min-height:118px}
+.sector-card .pin{width:38px;height:38px;border-radius:12px;background:var(--glow);color:var(--accent2);display:grid;place-items:center;margin-bottom:11px}.sector-card .pin svg{width:20px;height:20px}
+.sector-card b{display:block;line-height:1.25}.sector-card span{color:var(--muted);font-size:12px}
+.list{display:grid;gap:10px}
+.row-card{background:var(--card);border:1px solid var(--border);border-radius:17px;padding:14px;display:flex;align-items:center;gap:12px}
+.row-card .grow{flex:1;min-width:0}.row-card b{display:block}.row-card small{color:var(--muted)}
+.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.sum{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:16px;text-align:center}.sum b{font-size:25px;display:block}.sum span{font-size:12px;color:var(--muted)}
+.note{margin:18px 0;padding:15px 17px;background:var(--card);border:1px solid var(--border);border-radius:17px;color:var(--muted);font-size:13px;line-height:1.6}
 .note strong{color:var(--text)}
-footer{text-align:center;color:var(--muted);font-size:12px;padding:22px 0 34px}
-
-@media(max-width:640px){
-  .panel{grid-template-columns:1fr}
-  header{padding-top:24px}
-  #results{grid-template-columns:1fr}
-}
+.menu-list{display:grid;gap:10px}
+.menu-item{width:100%;text-align:left;background:var(--card);border:1px solid var(--border);border-radius:17px;padding:16px;display:flex;gap:13px;align-items:center}
+.menu-item .mi{width:42px;height:42px;border-radius:13px;background:var(--soft);display:grid;place-items:center;flex:0 0 auto}.menu-item .mi svg{width:20px;height:20px;color:var(--accent2)}
+.menu-item b{display:block}.menu-item small{color:var(--muted);line-height:1.4}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--soft);border:1px solid var(--border);border-radius:15px;padding:4px;gap:4px}
+.seg button{border:0;background:transparent;border-radius:11px;padding:10px;font-weight:700;color:var(--muted)}
+.seg button.on{background:var(--card);color:var(--text);box-shadow:0 3px 10px rgba(0,0,0,.12)}
+nav.bottom{position:fixed;left:0;right:0;bottom:0;z-index:45;background:var(--nav);backdrop-filter:blur(16px);border-top:1px solid var(--border);padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
+.bottom-in{max-width:680px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);gap:3px}
+.nav-btn{border:0;background:transparent;border-radius:14px;padding:7px 2px;color:var(--muted);font-size:10.5px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:3px}
+.nav-btn svg{width:21px;height:21px}.nav-btn.on{color:var(--accent2);background:var(--glow)}
+.modal{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.58);display:flex;align-items:flex-end;justify-content:center;padding:0}
+.modal[hidden]{display:none}
+.sheet{width:min(620px,100%);max-height:92dvh;overflow:auto;background:var(--card);border:1px solid var(--border);border-radius:26px 26px 0 0;padding:22px;animation:up .24s ease}
+@keyframes up{from{transform:translateY(28px);opacity:.5}to{transform:none;opacity:1}}
+@media(min-width:680px){.modal{align-items:center;padding:20px}.sheet{border-radius:26px}}
+.sheet-head{display:flex;align-items:flex-start;gap:12px;margin-bottom:16px}.sheet-head h2{margin:0;font-size:21px;line-height:1.25;flex:1}
+.x{width:38px;height:38px;border-radius:12px;border:1px solid var(--border);background:var(--card2);font-size:19px;flex:0 0 auto}
+.fld{margin:13px 0}.fld label{display:block;font-size:12.5px;font-weight:700;color:var(--muted);margin-bottom:6px}
+.fld input,.fld select{width:100%;min-height:50px;border:1px solid var(--border);background:var(--card2);border-radius:14px;padding:0 14px;outline:0}
+.fld input:focus,.fld select:focus{border-color:var(--accent)}
+.err{color:var(--red);font-size:13px;min-height:19px}
+.actions{display:flex;gap:10px;margin-top:16px}.actions>*{flex:1}
+.btn{min-height:50px;border-radius:15px;border:1px solid var(--border);background:var(--card2);font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:7px;text-decoration:none;color:var(--text);padding:10px}
+.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));border-color:transparent;color:var(--on-accent)}
+.btn.danger{color:var(--red)}
+.action-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.action-grid .btn{font-size:14.5px;padding:10px 6px;text-align:center}
+.detail-meta{color:var(--muted);line-height:1.6}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translate(-50%,20px);z-index:80;background:#171a21;color:#fff;border:1px solid #333947;border-radius:999px;padding:11px 18px;font-size:13.5px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;max-width:calc(100vw - 32px);text-align:center;box-shadow:var(--shadow)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.hidden{display:none!important}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:26px 0 10px}
+@media(max-width:640px){.hero{padding:20px}.hero-stats{gap:7px}.hstat{padding:11px 8px}.hstat b{font-size:19px}#results{grid-template-columns:1fr}.toolbar{grid-template-columns:1fr}.add-btn span{display:none}.add-btn{padding:11px 13px}.summary{grid-template-columns:1fr 1fr 1fr}.sum{padding:12px 6px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
+<header class="top"><div class="top-in">
+  <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></div>
+  <div><h1>Localizador de Ruas</h1><div class="sub">Ariquemes – RO · v2.0.1</div></div>
+  <div class="sp"></div>
+  <button class="icon-btn" id="themeBtn" type="button" aria-label="Alternar tema"></button>
+  <button class="add-btn" id="addBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>Adicionar</span></button>
+</div></header>
+
+<main class="wrap">
+<section class="view on" id="view-home">
+  <div class="hero">
     <div class="brand">RotaSmart Motoboy · Ariquemes / RO</div>
-    <h1>Localizador de Setores</h1>
-    <p class="subtitle">Consulte bairros, setores e localidades em um só lugar.</p>
-    <button class="add-btn" id="addBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Adicionar</button>
-</header>
-
-  <section class="panel">
-    <div class="field">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <input id="search" type="search" placeholder="Pesquisar bairro, rua ou localidade" autocomplete="off" aria-label="Pesquisar">
-      <button class="clear" id="clear" aria-label="Limpar pesquisa">×</button>
+    <h2>Qual rua você procura?</h2>
+    <p>Descubra o setor ou bairro e abra direto no mapa, na rota ou no Waze.</p>
+    <div class="searchbox">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="search" type="search" placeholder="Rua, setor ou endereço completo colado…" autocomplete="off" aria-label="Pesquisar rua, setor ou bairro">
+      <button class="clear" id="clearBtn" type="button" aria-label="Limpar pesquisa">×</button>
     </div>
-
-    <div class="dd" id="dd">
-      <button class="dd-btn" id="ddBtn" type="button" aria-haspopup="listbox" aria-expanded="false">
-        <span class="dd-label" id="ddLabel">Todos os setores e bairros</span>
-        <svg class="dd-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
-      </button>
-      <div class="dd-menu" id="ddMenu" role="listbox" aria-label="Setores e bairros"></div>
+    <div class="hero-stats">
+      <div class="hstat"><b id="sectorCount">—</b><span>setores e bairros</span></div>
+      <div class="hstat"><b id="itemCount">—</b><span>ruas e localidades</span></div>
+      <div class="hstat"><b id="shownCount">—</b><span>exibidas agora</span></div>
     </div>
-  </section>
-
-  <div class="stats">
-    <span class="chip"><i></i><b id="sectorCount">—</b> grupos</span>
-    <span class="chip blue"><i></i><b id="itemCount">—</b> localidades únicas</span>
-    <span class="chip green"><i></i><b id="shownCount">—</b> exibidas</span>
   </div>
 
-  <div class="list-head">
-    <h2 id="heading">Lista de setores e localidades</h2>
-    <span id="resultLabel"></span>
+  <div id="recentWrap" class="hidden">
+    <div class="section-head"><h2>Recentes</h2><span>últimas ruas abertas</span></div>
+    <div class="chips" id="recentChips"></div>
   </div>
 
+  <div class="toolbar">
+    <select class="filter" id="sectorFilter" aria-label="Filtrar por setor ou bairro"></select>
+    <div class="chips" style="padding:0">
+      <button class="chip sort-chip" data-sort="original" type="button">Ordem da lista</button>
+      <button class="chip sort-chip" data-sort="az" type="button">A–Z</button>
+    </div>
+  </div>
+  <div class="chips" id="quickChips" aria-label="Filtros rápidos"></div>
+
+  <div class="section-head"><h2 id="heading">Setores e localidades</h2><span id="resultLabel"></span></div>
   <section id="results" aria-live="polite"></section>
+  <div class="note"><strong>Importante:</strong> esta relação foi organizada a partir das imagens enviadas. Os nomes são bairros, setores, avenidas ou localidades, não endereços completos com número. Itens <strong>duplicados</strong> aparecem em mais de um setor; itens <strong>conferir</strong> têm grafia incerta; itens <strong>incorretos</strong> precisam de correção.</div>
+</section>
 
-  <div class="note">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/></svg>
-    <div><strong>Importante:</strong> esta relação foi organizada a partir das imagens enviadas. Os nomes são bairros, setores, avenidas ou localidades identificadas nas imagens, não endereços completos com rua e número. Itens marcados como <strong>duplicado</strong> aparecem em mais de um setor e precisam de confirmação. Itens marcados como <strong>conferir</strong> têm grafia incerta na transcrição.</div>
+<section class="view" id="view-sectors">
+  <div class="section-head"><h2>Setores e bairros</h2><span id="sectorLabel"></span></div>
+  <div class="grid" id="sectorGrid"></div>
+</section>
+
+<section class="view" id="view-favs">
+  <div class="section-head"><h2>Favoritos</h2><span id="favLabel"></span></div>
+  <div class="list" id="favList"></div>
+</section>
+
+<section class="view" id="view-review">
+  <div class="section-head"><h2>Revisar a base</h2><span>para corrigir depois</span></div>
+  <div class="summary">
+    <div class="sum"><b id="dupCount">—</b><span>duplicados</span></div>
+    <div class="sum"><b id="checkCount">—</b><span>conferir grafia</span></div>
+    <div class="sum"><b id="badCount">—</b><span>incorretos</span></div>
   </div>
-</div>
+  <div id="reviewLists"></div>
+</section>
 
-<div class="modal" id="modal" hidden>
-  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="mTitle">
-    <h2 id="mTitle">Adicionar</h2>
-    <div class="seg">
-      <button type="button" class="segbtn on" data-t="endereco">Endereço</button>
-      <button type="button" class="segbtn" data-t="setor">Setor</button>
-    </div>
-    <form id="addForm" novalidate>
-      <div id="fAddr">
-        <div class="fld"><label for="aName">Nome do endereço</label><input id="aName" placeholder="Ex.: Rua Exemplo" autocomplete="off"></div>
-        <div class="fld"><label for="aSector">Setor</label><select id="aSector"></select></div>
-        <div class="fld"><label for="aPos">Posição (opcional)</label><input id="aPos" type="number" min="1" placeholder="Vazio = fim da lista"></div>
-      </div>
-      <div id="fSector" class="hidden">
-        <div class="fld"><label for="sName">Nome do setor</label><input id="sName" placeholder="Ex.: Setor 13" autocomplete="off"></div>
-      </div>
-      <p class="err" id="err"></p>
-      <div class="actions">
-        <button type="button" class="btn" id="cancel">Cancelar</button>
-        <button type="submit" class="btn primary">Salvar</button>
-      </div>
-    </form>
-    <div id="sentView" class="hidden">
-      <p class="sent-msg" id="sentText"></p>
-      <p class="sent-hint">Toque em "Enviar no WhatsApp" para abrir a conversa com a mensagem pronta.</p>
-      <div class="actions">
-        <button type="button" class="btn" id="doneBtn">Concluir</button>
-        <a id="waLink" class="btn primary" target="_blank" rel="noopener">Enviar no WhatsApp</a>
-      </div>
-    </div>
+<section class="view" id="view-more">
+  <div class="section-head"><h2>Mais</h2><span>v2.0.1</span></div>
+  <div class="menu-list">
+    <button class="menu-item" id="myItemsBtn" type="button"><span class="mi">＋</span><span><b>Meus adicionados</b><small id="myItemsSub">Endereços e setores salvos neste aparelho</small></span></button>
+    <button class="menu-item" id="backupBtn" type="button"><span class="mi">⬇</span><span><b>Exportar backup</b><small>Adicionados, favoritos, recentes e tema em um arquivo</small></span></button>
+    <button class="menu-item" id="restoreBtn" type="button"><span class="mi">⬆</span><span><b>Restaurar backup</b><small>Importa um backup exportado deste app</small></span></button>
+    <input type="file" id="restoreFile" accept="application/json,.json" class="hidden">
+    <button class="menu-item" id="clearRecentBtn" type="button"><span class="mi">◷</span><span><b>Limpar recentes</b><small>Apaga só o histórico de ruas abertas</small></span></button>
+    <button class="menu-item" id="helpBtn" type="button"><span class="mi">?</span><span><b>Como usar</b><small>Busca, favoritos, mapa, rota e cadastro</small></span></button>
   </div>
-</div>
+  <div class="section-head"><h2>Tema</h2></div>
+  <div class="seg" id="themeSeg">
+    <button type="button" data-theme-choice="auto">Automático</button>
+    <button type="button" data-theme-choice="light">Claro</button>
+    <button type="button" data-theme-choice="dark">Escuro</button>
+  </div>
+  <div class="note"><strong>Sobre:</strong> Localizador de Ruas de Ariquemes, no padrão visual do RotaSmart Motoboy. Os adicionados ficam neste aparelho e podem ser enviados como sugestão pelo WhatsApp ao cadastrar. Faça backup antes de trocar de celular ou limpar o navegador.</div>
+</section>
+<footer>Localizador de Ruas · Ariquemes – Rondônia · v2.0.1</footer>
+</main>
 
-<footer>Localizador de Setores · Ariquemes – Rondônia</footer>
+<nav class="bottom" aria-label="Navegação principal"><div class="bottom-in">
+  <button class="nav-btn on" data-view="home" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Início</button>
+  <button class="nav-btn" data-view="sectors" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>Setores</button>
+  <button class="nav-btn" data-view="favs" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 3 2.7 5.5 6 .9-4.3 4.2 1 6-5.4-2.8-5.4 2.8 1-6L3.3 9.4l6-.9z"/></svg>Favoritos</button>
+  <button class="nav-btn" data-view="review" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3 6 1 1 2-2M3 12l1 1 2-2M3 18l1 1 2-2"/></svg>Revisar</button>
+  <button class="nav-btn" data-view="more" type="button"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>Mais</button>
+</div></nav>
 
+<div class="modal" id="detailModal" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dTitle">
+  <div class="sheet-head"><h2 id="dTitle"></h2><button class="x" data-close="detailModal" type="button" aria-label="Fechar">×</button></div>
+  <div class="detail-meta" id="dMeta"></div>
+  <div class="tags" id="dTags"></div>
+  <div class="action-grid">
+    <a class="btn primary" id="dMap" target="_blank" rel="noopener noreferrer">📍 Abrir no mapa</a>
+    <a class="btn" id="dRoute" target="_blank" rel="noopener noreferrer">🧭 Traçar rota</a>
+    <a class="btn" id="dWaze" target="_blank" rel="noopener noreferrer">🚗 Abrir no Waze</a>
+    <button class="btn" id="dFav" type="button">☆ Favoritar</button>
+    <button class="btn" id="dCopy" type="button">⧉ Copiar endereço</button>
+    <button class="btn" id="dShare" type="button">↗ Compartilhar</button>
+  </div>
+  <div id="dOthers"></div>
+</div></div>
+
+<div class="modal" id="addModal" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="sheet-head"><h2 id="mTitle">Adicionar</h2><button class="x" data-close="addModal" type="button" aria-label="Fechar">×</button></div>
+  <div class="seg" id="addSeg" style="grid-template-columns:1fr 1fr">
+    <button type="button" data-t="endereco" class="on">Endereço</button>
+    <button type="button" data-t="setor">Setor</button>
+  </div>
+  <form id="addForm" novalidate>
+    <div id="fAddr">
+      <div class="fld"><label for="aName">Nome do endereço</label><input id="aName" placeholder="Ex.: Rua Exemplo" autocomplete="off"></div>
+      <div class="fld"><label for="aSector">Setor</label><select id="aSector"></select></div>
+      <div class="fld"><label for="aPos">Posição na lista (opcional)</label><input id="aPos" type="number" min="1" step="1" inputmode="numeric" placeholder="Vazio = fim da lista"></div>
+    </div>
+    <div id="fSector" class="hidden">
+      <div class="fld"><label for="sName">Nome do setor ou bairro</label><input id="sName" placeholder="Ex.: Setor 13" autocomplete="off"></div>
+    </div>
+    <p class="err" id="err"></p>
+    <div class="actions"><button type="button" class="btn" data-close="addModal">Cancelar</button><button type="submit" class="btn primary" id="saveBtn">Salvar</button></div>
+  </form>
+  <div id="sentView" class="hidden">
+    <p class="detail-meta" id="sentText" style="white-space:pre-line"></p>
+    <p class="detail-meta">Já ficou salvo neste aparelho e entrou na lista. Se quiser, envie a sugestão pelo WhatsApp para entrar na base oficial.</p>
+    <div class="actions"><button type="button" class="btn" id="doneBtn">Concluir</button><a id="waLink" class="btn primary" target="_blank" rel="noopener noreferrer">Enviar no WhatsApp</a></div>
+  </div>
+</div></div>
+
+<div class="modal" id="listModal" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="lTitle">
+  <div class="sheet-head"><h2 id="lTitle"></h2><button class="x" data-close="listModal" type="button" aria-label="Fechar">×</button></div>
+  <div class="list" id="listBody"></div>
+</div></div>
+
+<div class="toast" id="toast" role="status"></div>
 <script>
-const data = [
-["Setor 01",["Rua Piquiá","Rua Ingazeiro","Rua Cerejeira","Rua Paineira","Rua Cacaueiro","Rua Tucumã","Rua Acácias","Rua Seringueira","Rua Sabuarana","Rua Castanheira","Rua Tanari","Rua Tauba","Rua Mogno"]],
-["Setor 02",["Comunidade Uirapuru","Residencial André Ribeiro","Rua Andorinhas","Rua Jandaías","Rua Juriti","Rua Sabiá","Rua Cardeal","Rua Canário","Rua Guanambi","Rua Maracanã","Rua Beija-Flor","Avenida Rio Pardo"]],
-["Setor 03",["Rua Fortaleza","Rua Natal","Rua João Pessoa","Rua Recife","Rua Aracaju","Rua Maceió","Rua Salvador","Rua Vitória","Rua Rio de Janeiro","Rua São Vicente","Rua Curitiba","Rua Florianópolis","Rua Porto Alegre"]],
-["Setor 04",["Comunidade Vitória Régia","Residencial Orquídeas","Rua Papoulas","Rua Flor do Ipê","Rua Jasmim","Rua Buganvília","Rua Lírio","Avenida Vimbere"]],
-["Setor 05",["Rua Rio Grande do Sul","Rua Santa Catarina","Rua Paraná","Rua São Paulo","Rua Minas Gerais","Rua Mato Grosso","Rua Distrito Federal","Rua Goiás","Rua Espírito Santo","Rua Bahia","Rua Sergipe","Rua Rio Grande do Norte","Rua Alagoas"]],
-["Setor 06",["Rua Olavo Bilac","Rua Machado de Assis","Rua Castro Alves","Rua Gonçalves Dias","Rua Graciliano Ramos","Rua José M. Vasconcelos","Rua Monteiro Lobato","Rua Cecília Meireles","Rua Oswaldo de Andrade","Rua Pedro Nava","Rua Gregório de Matos","Rua Euclides da Cunha","Rua Tomás A. Gonzaga"]],
-["Setor 08 Novo",["Rua Presidente Figueiredo","Rua Jânio Quadros","Rua Abel Couto","Rua Cláudio Coutinho","Rua Castelo Branco","Rua Getúlio Vargas","Rua Ernesto Geisel","Rua Elis Regina","Rua Costa e Silva","Rua Clara Nunes","Rua Rubens Paiva","Rua Luiz Carlos Prestes"]],
-["Setor 08 Velho",["Rua Cirene N. Freitas","Rua José Leví Borges de Oliveira","Rua Ataíde Dartiballe","Rua Vicente Nascimento","Rua Santos Dumont","Rua Yuri Gagare","Rua John Kennedy","Rua Martin Luther King","Rua Tomás Edison","Rua Luiz Carlos Prestes"]],
-["Setor 09 de Cima",["Rua Umuarama","Rua Macaúbas","Rua Registro","Rua Caçapava","Rua Triunfo","Rua Lages","Rua Paranavaí","Rua Brusque","Rua Céu Azul","Rua Palmas","Rua Tapejara","Rua Humaitá","Rua São José dos Campos","Rua Carapó","Rua Curruila"]],
-["Setor 09 de Baixo",["Avenida Rio Negro","Rua Rio Branco","Rua Tiradentes","Rua Montes Claros","Rua Sacramento","Rua Macaé","Rua Areias","Rua Mococa","Rua Umuarama","Rua Macaúbas","Rua Registro","Rua Caçapava"]],
-["Setor 10",["Avenida Perimetral Leste","Rua Caracas","Rua Nicarágua","Rua Honduras","Rua Guatemala","Rua El Salvador","Rua Porto Rico","Rua México","Rua Washington","Rua Montreal"]],
-["Setor 11",["Rua Beira-Rio","Rua Cora Coralina","Rua Mário Quintana","Rua Albina Sordi","Rua Villa-Lobos","Rua Ricardo Catanhede","Rua Anísio Teixeira","Rua Chico Mendes"]],
-["Setor 12",["Rua Piqui","Rua Pinheiros","Rua Parapanã","Rua Bandarra","Rua Tauari","Rua Peroba","Rua Garrote"]],
-["Setor BNH",["Rua Colorado d'Oeste","Rua Vilhena","Rua Pimenta Bueno","Rua Rolim de Moura","Rua Cacoal","Rua Presidente Médici","Rua Alvorada d'Oeste","Rua Ji-Paraná"]],
-["Condomínio São Paulo",["Rua Fernandópolis","Rua Andradina","Rua Santo André","Rua Jacareí","Rua Mogi das Cruzes","Rua Americana","Rua Guarujá","Rua Marília"]],
-["Colonial",["Rua Álvares de Azevedo","Rua Casimiro de Abreu","Rua Rui Barbosa","Rua Basílio da Gama","Rua Joaquim M. Macedo","Rua Érico Veríssimo","Rua Zélia Gattai"]],
-["Jardim Paraná",["Rua Cascavel","Rua Ibaiti","Rua Apucarana","Rua Cianorte","Rua Araruna","Rua Catanduvas","Rua Londrina","Rua Tapejara","Avenida Corbélia","Rua Cruzeiro do Oeste","Rua Campo Mourão","Rua Toledo"]],
-["Monte Alegre",["Rua Novo Horizonte","Rua Bom Sucesso","Rua da Prosperidade","Rua das Nações","Rua Herbert de Souza"]],
-["Jardim Paulista",["Rua Barretos","Rua Matão","Avenida São Paulo","Rua Presidente Prudente","Rua Limeira","Rua Ubatuba","Rua Guarujá"]],
-["Jardim Europa",["Rua Polônia","Rua Finlândia","Rua Áustria","Rua Itália","Rua Suécia","Rua Portugal","Rua Espanha","Rua França"]],
-["Eldorado",["Rua Biografia","Rua Dimitri","Rua Quasar","Rua Ekos","Rua Tarsila","Rua Accordes"]],
-["Rota do Sol",["Rua Cirrus","Rua Canopus","Rua Estrela do Oriente","Rua Três Marias","Rua Estrela d'Alva","Rua Adebarã","Rua Centauro","Rua Cruzeiro do Sul"]],
-["Jardim Alvorada",["Rua Roma","Rua Atenas","Rua Milão","Rua Londres","Rua Madri","Rua Paris","Rua Lisboa","Rua Vitória"]],
-["Jardim América",["Rua Argentina","Rua Suriname","Rua Equador","Rua Panamá","Rua Paraguai","Rua Uruguai","Rua Canadá"]],
-["Gerson Neco",["Rua Lavanda","Rua Florata","Rua Sinfonia"]],
-["São Luiz",["Rua Dália","Rua Cravo","Rua Palmas","Rua Crisântemo","Rua Alecrim"]],
-["Apoio Social",["Rua Cacaulândia","Rua Monte Negro","Rua Alto Paraíso","Rua Rio Crespo","Rua Bom Futuro","Rua Cujubim"]],
-["Jardim Primavera",["Rua Hortência","Rua Tulipa","Rua Violeta","Rua Rosa","Rua Cravo","Rua Dália","Rua Sambambaia"]],
-["Coqueiral",["Rua São Miguel do Guaporé","Rua Mirante da Serra","Rua Vale do Anari","Rua Colina Verde","Rua São Felipe","Rua Violeta"]]
-];
-
-// Nomes cuja grafia precisa de conferência na fonte original
-const toCheck = new Set(["Rua Biografia","Rua Accordes","Rua Ekos","Rua Adebarã","Rua Sambambaia"]);
-
-// Grupos que não são setor: o mapa pesquisa só o nome da rua
-const noSectorGroups = ['Condomínio São Paulo'];
-
-// Nome usado na pesquisa do mapa, quando diferente do nome do grupo
-const mapSectorName = {'Setor 09 de Cima': 'Setor 9', 'Setor 09 de Baixo': 'Setor 9', 'Setor 08 Novo': 'Setor 8', 'Setor 08 Velho': 'Setor 8'};
-
-// Setores cujos endereços estão marcados como incorretos
-const incorrectGroups = ['Jardim Primavera'];
-
-// Mapa: nome -> lista de grupos onde aparece
-// Acréscimos feitos pelo botão Adicionar (salvos neste navegador)
-function loadExtra(){
-  try{ return JSON.parse(localStorage.getItem('localizador_extra')) || {sectors:[],addresses:[]}; }
-  catch(e){ return {sectors:[],addresses:[]}; }
-}
-function saveExtra(ex){ localStorage.setItem('localizador_extra', JSON.stringify(ex)); }
-function applyExtras(){
-  const ex = loadExtra();
-  (ex.sectors||[]).forEach(n => { if(!data.some(g => g[0] === n)) data.push([n, []]); });
-  (ex.addresses||[]).forEach(a => {
-    const g = data.find(x => x[0] === a.group);
-    if(!g || g[1].includes(a.name)) return;
-    const p = Math.min(Math.max(parseInt(a.pos) || g[1].length + 1, 1), g[1].length + 1);
-    g[1].splice(p - 1, 0, a.name);
+'use strict';
+const APP_VERSION='2.0.1';
+const WA_NUMBER='5569993925157';
+const BASE_DATA=[["Setor 01", ["Rua Piquiá", "Rua Ingazeiro", "Rua Cerejeira", "Rua Paineira", "Rua Cacaueiro", "Rua Tucumã", "Rua Acácias", "Rua Seringueira", "Rua Sabuarana", "Rua Castanheira", "Rua Tanari", "Rua Tauba", "Rua Mogno"]], ["Setor 02", ["Comunidade Uirapuru", "Residencial André Ribeiro", "Rua Andorinhas", "Rua Jandaías", "Rua Juriti", "Rua Sabiá", "Rua Cardeal", "Rua Canário", "Rua Guanambi", "Rua Maracanã", "Rua Beija-Flor", "Avenida Rio Pardo"]], ["Setor 03", ["Rua Fortaleza", "Rua Natal", "Rua João Pessoa", "Rua Recife", "Rua Aracaju", "Rua Maceió", "Rua Salvador", "Rua Vitória", "Rua Rio de Janeiro", "Rua São Vicente", "Rua Curitiba", "Rua Florianópolis", "Rua Porto Alegre"]], ["Setor 04", ["Comunidade Vitória Régia", "Residencial Orquídeas", "Rua Papoulas", "Rua Flor do Ipê", "Rua Jasmim", "Rua Buganvília", "Rua Lírio", "Avenida Vimbere"]], ["Setor 05", ["Rua Rio Grande do Sul", "Rua Santa Catarina", "Rua Paraná", "Rua São Paulo", "Rua Minas Gerais", "Rua Mato Grosso", "Rua Distrito Federal", "Rua Goiás", "Rua Espírito Santo", "Rua Bahia", "Rua Sergipe", "Rua Rio Grande do Norte", "Rua Alagoas"]], ["Setor 06", ["Rua Olavo Bilac", "Rua Machado de Assis", "Rua Castro Alves", "Rua Gonçalves Dias", "Rua Graciliano Ramos", "Rua José M. Vasconcelos", "Rua Monteiro Lobato", "Rua Cecília Meireles", "Rua Oswaldo de Andrade", "Rua Pedro Nava", "Rua Gregório de Matos", "Rua Euclides da Cunha", "Rua Tomás A. Gonzaga"]], ["Setor 08 Novo", ["Rua Presidente Figueiredo", "Rua Jânio Quadros", "Rua Abel Couto", "Rua Cláudio Coutinho", "Rua Castelo Branco", "Rua Getúlio Vargas", "Rua Ernesto Geisel", "Rua Elis Regina", "Rua Costa e Silva", "Rua Clara Nunes", "Rua Rubens Paiva", "Rua Luiz Carlos Prestes"]], ["Setor 08 Velho", ["Rua Cirene N. Freitas", "Rua José Leví Borges de Oliveira", "Rua Ataíde Dartiballe", "Rua Vicente Nascimento", "Rua Santos Dumont", "Rua Yuri Gagare", "Rua John Kennedy", "Rua Martin Luther King", "Rua Tomás Edison", "Rua Luiz Carlos Prestes"]], ["Setor 09 de Cima", ["Rua Umuarama", "Rua Macaúbas", "Rua Registro", "Rua Caçapava", "Rua Triunfo", "Rua Lages", "Rua Paranavaí", "Rua Brusque", "Rua Céu Azul", "Rua Palmas", "Rua Tapejara", "Rua Humaitá", "Rua São José dos Campos", "Rua Carapó", "Rua Curruila"]], ["Setor 09 de Baixo", ["Avenida Rio Negro", "Rua Rio Branco", "Rua Tiradentes", "Rua Montes Claros", "Rua Sacramento", "Rua Macaé", "Rua Areias", "Rua Mococa", "Rua Umuarama", "Rua Macaúbas", "Rua Registro", "Rua Caçapava"]], ["Setor 10", ["Avenida Perimetral Leste", "Rua Caracas", "Rua Nicarágua", "Rua Honduras", "Rua Guatemala", "Rua El Salvador", "Rua Porto Rico", "Rua México", "Rua Washington", "Rua Montreal"]], ["Setor 11", ["Rua Beira-Rio", "Rua Cora Coralina", "Rua Mário Quintana", "Rua Albina Sordi", "Rua Villa-Lobos", "Rua Ricardo Catanhede", "Rua Anísio Teixeira", "Rua Chico Mendes"]], ["Setor 12", ["Rua Piqui", "Rua Pinheiros", "Rua Parapanã", "Rua Bandarra", "Rua Tauari", "Rua Peroba", "Rua Garrote"]], ["Setor BNH", ["Rua Colorado d'Oeste", "Rua Vilhena", "Rua Pimenta Bueno", "Rua Rolim de Moura", "Rua Cacoal", "Rua Presidente Médici", "Rua Alvorada d'Oeste", "Rua Ji-Paraná"]], ["Condomínio São Paulo", ["Rua Fernandópolis", "Rua Andradina", "Rua Santo André", "Rua Jacareí", "Rua Mogi das Cruzes", "Rua Americana", "Rua Guarujá", "Rua Marília"]], ["Colonial", ["Rua Álvares de Azevedo", "Rua Casimiro de Abreu", "Rua Rui Barbosa", "Rua Basílio da Gama", "Rua Joaquim M. Macedo", "Rua Érico Veríssimo", "Rua Zélia Gattai"]], ["Jardim Paraná", ["Rua Cascavel", "Rua Ibaiti", "Rua Apucarana", "Rua Cianorte", "Rua Araruna", "Rua Catanduvas", "Rua Londrina", "Rua Tapejara", "Avenida Corbélia", "Rua Cruzeiro do Oeste", "Rua Campo Mourão", "Rua Toledo"]], ["Monte Alegre", ["Rua Novo Horizonte", "Rua Bom Sucesso", "Rua da Prosperidade", "Rua das Nações", "Rua Herbert de Souza"]], ["Jardim Paulista", ["Rua Barretos", "Rua Matão", "Avenida São Paulo", "Rua Presidente Prudente", "Rua Limeira", "Rua Ubatuba", "Rua Guarujá"]], ["Jardim Europa", ["Rua Polônia", "Rua Finlândia", "Rua Áustria", "Rua Itália", "Rua Suécia", "Rua Portugal", "Rua Espanha", "Rua França"]], ["Eldorado", ["Rua Biografia", "Rua Dimitri", "Rua Quasar", "Rua Ekos", "Rua Tarsila", "Rua Accordes"]], ["Rota do Sol", ["Rua Cirrus", "Rua Canopus", "Rua Estrela do Oriente", "Rua Três Marias", "Rua Estrela d'Alva", "Rua Adebarã", "Rua Centauro", "Rua Cruzeiro do Sul"]], ["Jardim Alvorada", ["Rua Roma", "Rua Atenas", "Rua Milão", "Rua Londres", "Rua Madri", "Rua Paris", "Rua Lisboa", "Rua Vitória"]], ["Jardim América", ["Rua Argentina", "Rua Suriname", "Rua Equador", "Rua Panamá", "Rua Paraguai", "Rua Uruguai", "Rua Canadá"]], ["Gerson Neco", ["Rua Lavanda", "Rua Florata", "Rua Sinfonia"]], ["São Luiz", ["Rua Dália", "Rua Cravo", "Rua Palmas", "Rua Crisântemo", "Rua Alecrim"]], ["Apoio Social", ["Rua Cacaulândia", "Rua Monte Negro", "Rua Alto Paraíso", "Rua Rio Crespo", "Rua Bom Futuro", "Rua Cujubim"]], ["Jardim Primavera", ["Rua Hortência", "Rua Tulipa", "Rua Violeta", "Rua Rosa", "Rua Cravo", "Rua Dália", "Rua Sambambaia"]], ["Coqueiral", ["Rua São Miguel do Guaporé", "Rua Mirante da Serra", "Rua Vale do Anari", "Rua Colina Verde", "Rua São Felipe", "Rua Violeta"]]];
+const TO_CHECK=new Set(["Rua Biografia", "Rua Accordes", "Rua Ekos", "Rua Adebarã", "Rua Sambambaia"]);
+const NO_SECTOR_GROUPS=["Condomínio São Paulo"];
+const MAP_SECTOR_NAME={"Setor 09 de Cima": "Setor 9", "Setor 09 de Baixo": "Setor 9", "Setor 08 Novo": "Setor 8", "Setor 08 Velho": "Setor 8"};
+const INCORRECT_GROUPS=["Jardim Primavera"];
+const $=id=>document.getElementById(id);
+const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function store(key,fallback){try{const v=JSON.parse(lsGet(key));return v==null?fallback:v}catch(e){return fallback}}
+function saveStore(key,v){lsSet(key,JSON.stringify(v))}
+let extras=store('localizador_extra',{sectors:[],addresses:[]});
+if(!extras||typeof extras!=='object')extras={sectors:[],addresses:[]};
+extras.sectors=Array.isArray(extras.sectors)?extras.sectors.filter(x=>typeof x==='string'&&x.trim()):[];
+extras.addresses=Array.isArray(extras.addresses)?extras.addresses.filter(a=>a&&typeof a.name==='string'&&typeof a.group==='string'):[];
+const cleanRefs=v=>Array.isArray(v)?v.filter(f=>f&&typeof f.name==='string'&&typeof f.group==='string'):[];
+let favs=cleanRefs(store('localizador_favs_v2',[]));
+let recents=cleanRefs(store('localizador_recent_v2',[]));
+let sortMode=lsGet('localizador_sort_v2')==='az'?'az':'original';
+let selected='';
+let quick='all';
+let detail=null;
+let toastTimer=null;
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2600)}
+function buildData(){
+  const data=BASE_DATA.map(g=>[g[0],g[1].slice()]);
+  extras.sectors.forEach(n=>{if(n&&!data.some(g=>norm(g[0])===norm(n)))data.push([n,[]])});
+  extras.addresses.forEach(a=>{
+    if(!a||!a.name||!a.group)return;
+    const g=data.find(x=>x[0]===a.group);if(!g||g[1].some(x=>norm(x)===norm(a.name)))return;
+    let p=parseInt(a.pos,10);if(!p||p<1)p=g[1].length+1;p=Math.min(p,g[1].length+1);
+    g[1].splice(p-1,0,a.name);
   });
+  return data;
 }
-applyExtras();
-
-const where = {};
-data.forEach(g => g[1].forEach(n => { (where[n] = where[n] || []).push(g[0]); }));
-
-const $ = id => document.getElementById(id);
-const search = $('search'), clearBtn = $('clear'), dd = $('dd'), ddBtn = $('ddBtn'), ddMenu = $('ddMenu'), ddLabel = $('ddLabel'), results = $('results');
-const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-let selected = '';
-
-/* Menu suspenso */
-function buildMenu(){
-  const all = [{value:'', label:'Todos os setores e bairros', n:data.length}]
-    .concat(data.map((g,i)=>({value:String(i), label:g[0], n:g[1].length})));
-  ddMenu.innerHTML = '';
-  all.forEach(o=>{
-    const b = document.createElement('button');
-    b.type = 'button'; b.className = 'dd-opt' + (o.value === selected ? ' sel' : '');
-    b.setAttribute('role','option'); b.dataset.value = o.value;
-    b.setAttribute('aria-selected', o.value === selected ? 'true' : 'false');
-    const t = document.createElement('span'); t.textContent = o.label;
-    const n = document.createElement('span'); n.className = 'n'; n.textContent = o.value === '' ? '' : o.n;
-    b.appendChild(t); b.appendChild(n);
-    b.addEventListener('click', ()=>{ choose(o.value); });
-    ddMenu.appendChild(b);
+let data=buildData();
+let where={};
+function rebuildWhere(){where={};data.forEach(g=>g[1].forEach(n=>{(where[n]=where[n]||[]).push(g[0])}))}
+rebuildWhere();
+function isMine(group,name){return extras.addresses.some(a=>a.group===group&&norm(a.name)===norm(name))}
+function isFav(group,name){return favs.some(f=>f.group===group&&norm(f.name)===norm(name))}
+function placeFor(group,name){return NO_SECTOR_GROUPS.includes(group)?name:name+', '+(MAP_SECTOR_NAME[group]||group)}
+function fullAddress(group,name){return name+', '+group+', Ariquemes - RO, Brasil'}
+function groupMapUrl(group){return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((MAP_SECTOR_NAME[group]||group)+', Ariquemes - RO, Brasil')}
+function mapUrl(group,name){return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(placeFor(group,name)+', Ariquemes - RO, Brasil')}
+function routeUrl(group,name){return 'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(placeFor(group,name)+', Ariquemes - RO, Brasil')+'&travelmode=driving'}
+function wazeUrl(group,name){return 'https://waze.com/ul?q='+encodeURIComponent(placeFor(group,name)+', Ariquemes - RO, Brasil')+'&navigate=yes'}
+const PIN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
+const STAR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.7 5.5 6 .9-4.3 4.2 1 6-5.4-2.8-5.4 2.8 1-6L3.3 9.4l6-.9z"/></svg>';
+function fold(s){
+  return norm(s).replace(/ph/g,'f').replace(/y/g,'i').replace(/z/g,'s')
+    .replace(/\d+/g,m=>String(parseInt(m,10)));
+}
+function expandQuery(q){
+  const stop=new Set(['ariquemes','ro','rondonia','brasil','bairro','numero','num','n','cep','quadra','qd','lote','lt','casa','apto','apartamento','bloco','fundos','esquina','prox','proximo','perto']);
+  const raw=fold(q).split(' ').filter(Boolean)
+    .map(t=>({r:'rua',av:'avenida',aven:'avenida',rod:'rodovia',trav:'travessa',pc:'praca',pca:'praca',est:'estrada'}[t]||t));
+  const out=[];
+  raw.forEach((t,i)=>{
+    if(stop.has(t))return;
+    if(/^\d+$/.test(t)){
+      const prev=raw[i-1];
+      if(prev==='setor'||raw.length===1)out.push(t); // numero do setor; numero da casa/CEP e ignorado
+      return;
+    }
+    out.push(t);
   });
+  return out.join(' ');
 }
-function openMenu(open){
-  dd.classList.toggle('open', open);
-  ddBtn.setAttribute('aria-expanded', String(open));
-  if(open){ const cur = ddMenu.querySelector('.sel'); if(cur) cur.scrollIntoView({block:'nearest'}); }
-}
-function choose(value){
-  selected = value;
-  ddLabel.textContent = value === '' ? 'Todos os setores e bairros' : data[Number(value)][0];
-  buildMenu(); openMenu(false); render();
-  ddBtn.focus();
-}
-ddBtn.addEventListener('click', e => { e.stopPropagation(); openMenu(!dd.classList.contains('open')); });
-document.addEventListener('click', e => { if(!dd.contains(e.target)) openMenu(false); });
-document.addEventListener('keydown', e => { if(e.key === 'Escape') openMenu(false); });
-
-/* Busca */
-search.addEventListener('input', ()=>{ clearBtn.classList.toggle('show', search.value.length > 0); render(); });
-clearBtn.addEventListener('click', ()=>{ search.value=''; clearBtn.classList.remove('show'); search.focus(); render(); });
-
-const PIN_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
-function mapUrl(place){
-  return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(place + ', Ariquemes - RO, Brasil');
-}
-function mapButton(place, label){
-  const a = document.createElement('a');
-  a.className = 'map-btn';
-  a.href = mapUrl(place);
-  a.target = '_blank';
-  a.rel = 'noopener noreferrer';
-  a.setAttribute('aria-label', label + ' no mapa');
-  a.title = label + ' no mapa';
-  a.innerHTML = PIN_SVG + '<span>Mapa</span>';
-  return a;
-}
-
-function goToSector(groupName, itemName){
-  const i = data.findIndex(g => g[0] === groupName);
-  if(i < 0) return;
-  search.value = ''; clearBtn.classList.remove('show');
-  selected = String(i);
-  ddLabel.textContent = data[i][0];
-  buildMenu(); render();
-  const target = Array.from(results.querySelectorAll('li')).find(l => l.dataset.name === itemName);
-  const el = target || results.querySelector('article.card');
-  if(el) el.scrollIntoView({behavior:'smooth', block:'center'});
-  if(target){
-    target.classList.add('hl');
-    setTimeout(()=>target.classList.remove('hl'), 2200);
+function editDist(a,b){
+  if(Math.abs(a.length-b.length)>1)return 2;
+  let i=0,j=0,d=0;
+  while(i<a.length&&j<b.length){
+    if(a[i]===b[j]){i++;j++;continue}
+    if(++d>1)return d;
+    if(a.length>b.length)i++;else if(b.length>a.length)j++;else{i++;j++}
   }
+  return d+(a.length-i)+(b.length-j);
 }
-
+function score(group,name,q){
+  if(!q)return 1;
+  const n=fold(name),g=fold(group),words=(n+' '+g).split(' ');
+  const tokens=q.split(' ').filter(Boolean);
+  const tokenOk=t=>{
+    if(/^\d+$/.test(t))return words.includes(t);
+    if(words.some(w=>w.includes(t)))return true;
+    return t.length>=5&&words.some(w=>editDist(t,w)<=1);
+  };
+  if(!tokens.every(tokenOk))return 0;
+  let s=10;
+  if(n===q)s+=100;else if(n.startsWith(q))s+=60;else if(n.includes(q))s+=40;
+  if(g===q)s+=35;else if(g.includes(q))s+=18;
+  tokens.forEach(t=>{if(words.some(w=>w.startsWith(t)))s+=6});
+  return s;
+}
+function tagsFor(group,name){
+  const tags=[];
+  const others=(where[name]||[]).filter(x=>x!==group);
+  if(others.length)tags.push(['dup','duplicado']);
+  if(INCORRECT_GROUPS.includes(group))tags.push(['bad','incorreto']);
+  if(TO_CHECK.has(name))tags.push(['check','conferir']);
+  if(isMine(group,name))tags.push(['mine','adicionado por mim']);
+  return tags;
+}
+function passesQuick(group,name){
+  if(quick==='all')return true;
+  if(quick==='favs')return isFav(group,name);
+  if(quick==='dup')return (where[name]||[]).length>1;
+  if(quick==='check')return TO_CHECK.has(name);
+  if(quick==='bad')return INCORRECT_GROUPS.includes(group);
+  if(quick==='mine')return isMine(group,name);
+  return true;
+}
+function streetLi(group,name,pos){
+  const li=document.createElement('li');li.className='street';li.dataset.name=name;li.dataset.group=group;
+  const others=(where[name]||[]).filter(x=>x!==group);
+  li.innerHTML='<span class="idx" title="Posição no setor">'+pos+'</span><div class="li-body"><div class="li-name" role="button" tabindex="0"><span class="sec-prefix">'+esc(group)+' · </span>'+esc(name)+'</div>'+
+    (tagsFor(group,name).length?'<div class="tags">'+tagsFor(group,name).map(t=>'<span class="tag '+t[0]+'">'+t[1]+'</span>').join('')+'</div>':'')+
+    (others.length?'<div class="also"><span style="color:var(--muted);font-size:12px">Também em:</span>'+others.map(o=>'<button type="button" data-goto="'+esc(o)+'">'+esc(o)+'</button>').join('')+'</div>':'')+
+    '</div><div class="street-actions"><button type="button" class="act fav'+(isFav(group,name)?' fav-on':'')+'" aria-label="Favoritar '+esc(name)+'">'+STAR+'</button><a class="act" target="_blank" rel="noopener noreferrer" href="'+mapUrl(group,name)+'" aria-label="Abrir '+esc(name)+' no mapa">'+PIN+'</a></div>';
+  li.querySelector('.li-name').addEventListener('click',()=>openDetail(group,name,pos));
+  li.querySelector('.li-name').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openDetail(group,name,pos)}});
+  li.querySelector('.fav').addEventListener('click',()=>toggleFav(group,name));
+  li.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>goToSector(b.dataset.goto,name)));
+  return li;
+}
 function render(){
-  const q = norm(search.value.trim());
-  let shown = 0, total = 0;
-  results.innerHTML = '';
-  data.forEach((group, i)=>{
-    if(selected !== '' && selected !== String(i)) return;
-    const items = group[1].filter(name => !q || norm(name).includes(q) || norm(group[0]).includes(q));
-    if(!items.length) return;
-    shown++; total += items.length;
-
-    const card = document.createElement('article'); card.className = 'card';
-    card.style.animationDelay = Math.min(shown*30, 300) + 'ms';
-
-    const head = document.createElement('div'); head.className = 'card-head';
-    const h = document.createElement('h3');
-    h.innerHTML = '<span class="bar"></span><span class="txt"></span>';
-    h.querySelector('.txt').textContent = group[0];
-    const c = document.createElement('span'); c.className = 'count'; c.textContent = items.length;
-    head.appendChild(h); head.appendChild(c); head.appendChild(mapButton(group[0], 'Ver setor')); card.appendChild(head);
-
-    const ol = document.createElement('ol');
-    items.forEach((name, idx)=>{
-      const li = document.createElement('li'); li.dataset.name = name;
-      const num = document.createElement('span'); num.className = 'idx'; num.textContent = idx+1;
-      const body = document.createElement('div'); body.className = 'li-body';
-      const others = where[name].filter(n => n !== group[0]);
-      const isDup = others.length > 0;
-      const nm = document.createElement('div'); nm.className = 'li-name nm-link'; nm.title = 'Ir para o setor';
-      nm.addEventListener('click', ()=>goToSector(group[0], name));
-      const sp = document.createElement('span');
-      sp.className = 'sec-prefix';
-      sp.textContent = group[0] + ' · ';
-      nm.appendChild(sp);
-      nm.appendChild(document.createTextNode(name));
-      body.appendChild(nm);
-
-      if(isDup){
-        const meta = document.createElement('div'); meta.className = 'li-meta';
-        const t = document.createElement('span'); t.className = 'tag dup'; t.textContent = 'duplicado';
-        t.title = 'Também em: ' + others.join(', ');
-        meta.appendChild(t); body.appendChild(meta);
-        const a = document.createElement('div'); a.className = 'also';
-        others.forEach(o=>{
-          const b = document.createElement('button'); b.type = 'button'; b.className = 'also-link';
-          b.textContent = o; b.addEventListener('click', ()=>goToSector(o, name));
-          a.appendChild(b);
-        });
-        body.appendChild(a);
-      }
-
-      if(incorrectGroups.includes(group[0])){
-        const meta = document.createElement('div'); meta.className = 'li-meta';
-        const s = document.createElement('span'); s.className = 'tag bad'; s.textContent = 'incorreto';
-        meta.appendChild(s); body.appendChild(meta);
-      }
-
-      if(toCheck.has(name)){
-        const meta = document.createElement('div'); meta.className = 'li-meta';
-        const s = document.createElement('span'); s.className = 'tag check'; s.textContent = 'conferir';
-        meta.appendChild(s); body.appendChild(meta);
-      }
-      const mb = mapButton(noSectorGroups.includes(group[0]) ? name : name + ', ' + (mapSectorName[group[0]] || group[0]), 'Ver endereço'); mb.classList.add('li-map'); li.appendChild(num); li.appendChild(body); li.appendChild(mb); ol.appendChild(li);
-    });
-    card.appendChild(ol); results.appendChild(card);
+  data=buildData();rebuildWhere();
+  const q=expandQuery($('search').value);
+  const results=$('results');results.innerHTML='';
+  let shownGroups=0,total=0;
+  const groups=data.map((g,i)=>({name:g[0],index:i,items:g[1].map((name,idx)=>({name,pos:idx+1,score:score(g[0],name,q)})).filter(it=>it.score>0&&passesQuick(g[0],it.name))}))
+    .filter(g=>(selected===''||selected===String(g.index))&&g.items.length);
+  groups.forEach(g=>{
+    g.items.sort((a,b)=>sortMode==='az'?a.name.localeCompare(b.name,'pt-BR'):(q?b.score-a.score||a.pos-b.pos:a.pos-b.pos));
+    shownGroups++;total+=g.items.length;
+    const card=document.createElement('article');card.className='card';
+    card.innerHTML='<div class="card-head"><span class="bar"></span><h3>'+esc(g.name)+'</h3><span class="count">'+g.items.length+'</span><a class="mini-btn" target="_blank" rel="noopener noreferrer" href="'+groupMapUrl(g.name)+'">'+PIN+'Mapa</a></div>';
+    const ol=document.createElement('ol');ol.className='streets';
+    g.items.forEach(it=>ol.appendChild(streetLi(g.name,it.name,it.pos)));
+    card.appendChild(ol);results.appendChild(card);
   });
-
-  $('resultLabel').textContent = shown + ' grupo(s) · ' + total + ' resultado(s)';
-  $('shownCount').textContent = total;
-  if(!shown){
-    const e = document.createElement('div'); e.className = 'empty';
-    e.innerHTML = '<b>Nenhuma localidade encontrada</b>Tente outro nome ou selecione "Todos os setores e bairros".';
-    results.appendChild(e);
+  if(!shownGroups){
+    results.innerHTML='<div class="empty"><b>Nenhuma rua encontrada</b>Tente outro nome, limpe o filtro ou toque em Adicionar para cadastrar.</div>';
   }
-  $('heading').textContent = q ? 'Resultados da pesquisa' : (selected === '' ? 'Lista de setores e localidades' : data[Number(selected)][0]);
+  $('sectorCount').textContent=data.length;
+  $('itemCount').textContent=Object.keys(where).length;
+  $('shownCount').textContent=total;
+  $('resultLabel').textContent=shownGroups+' grupo(s) · '+total+' resultado(s)';
+  $('heading').textContent=q?'Resultados da pesquisa':(selected===''?'Setores e localidades':data[Number(selected)][0]);
+  renderSectors();renderFavs();renderReview();renderRecents();renderMySub();
 }
-
-/* Modal Adicionar */
-const modal = $('modal'), addForm = $('addForm'), errBox = $('err');
-let addType = 'endereco';
-const WA_NUMBER = '5569993925157';
-function setType(t){
-  addType = t;
-  document.querySelectorAll('.segbtn').forEach(b => b.classList.toggle('on', b.dataset.t === t));
-  $('fAddr').classList.toggle('hidden', t !== 'endereco');
-  $('fSector').classList.toggle('hidden', t !== 'setor');
-  errBox.textContent = '';
+function renderFilter(){
+  const sel=$('sectorFilter');const cur=selected;
+  sel.innerHTML='<option value="">Todos os setores e bairros ('+data.length+')</option>'+data.map((g,i)=>'<option value="'+i+'">'+esc(g[0])+' ('+g[1].length+')</option>').join('');
+  sel.value=cur;
 }
-document.querySelectorAll('.segbtn').forEach(b => b.addEventListener('click', ()=>setType(b.dataset.t)));
-function openAdd(){
-  const sel = $('aSector'); sel.innerHTML = '';
-  data.forEach(g => { const o = document.createElement('option'); o.value = g[0]; o.textContent = g[0]; sel.appendChild(o); });
-  if(selected !== '') sel.value = data[Number(selected)][0];
-  $('aName').value = ''; $('aPos').value = ''; $('sName').value = '';
-  addForm.classList.remove('hidden');
-  $('sentView').classList.add('hidden');
-  document.querySelector('.seg').classList.remove('hidden');
-  $('mTitle').textContent = 'Adicionar';
-  setType('endereco');
-  modal.hidden = false;
-  setTimeout(()=>$('aName').focus(), 50);
+function renderQuick(){
+  const defs=[['all','Todos'],['favs','★ Favoritos'],['dup','Duplicados'],['check','Conferir'],['bad','Incorretos'],['mine','Meus adicionados']];
+  $('quickChips').innerHTML=defs.map(d=>'<button type="button" class="chip'+(quick===d[0]?' on':'')+'" data-quick="'+d[0]+'">'+d[1]+'</button>').join('');
+  $('quickChips').querySelectorAll('[data-quick]').forEach(b=>b.addEventListener('click',()=>{quick=b.dataset.quick;renderQuick();render()}));
 }
-function closeAdd(){ modal.hidden = true; }
-$('addBtn').addEventListener('click', openAdd);
-$('cancel').addEventListener('click', closeAdd);
-$('doneBtn').addEventListener('click', ()=>location.reload());
-modal.addEventListener('click', e => { if(e.target === modal) closeAdd(); });
-document.addEventListener('keydown', e => { if(e.key === 'Escape' && !modal.hidden) closeAdd(); });
-addForm.addEventListener('submit', e => {
-  e.preventDefault();
-  const ex = loadExtra();
-  let msg = '';
-  if(addType === 'setor'){
-    const n = $('sName').value.trim();
-    if(!n){ errBox.textContent = 'Informe o nome do setor.'; return; }
-    if(data.some(g => norm(g[0]) === norm(n))){ errBox.textContent = 'Já existe um setor com esse nome.'; return; }
-    ex.sectors = ex.sectors || []; ex.sectors.push(n);
-    msg = 'Novo setor no localizador de Ariquemes:\nSetor: ' + n;
-  } else {
-    const n = $('aName').value.trim(), g = $('aSector').value, p = $('aPos').value.trim();
-    if(!n){ errBox.textContent = 'Informe o nome do endereço.'; return; }
-    const grp = data.find(x => x[0] === g);
-    if(!grp){ errBox.textContent = 'Escolha um setor.'; return; }
-    if(grp[1].some(x => norm(x) === norm(n))){ errBox.textContent = 'Este endereço já está nesse setor.'; return; }
-    if(p && (isNaN(p) || Number(p) < 1)){ errBox.textContent = 'A posição deve ser um número maior que zero.'; return; }
-    ex.addresses = ex.addresses || []; ex.addresses.push({name:n, group:g, pos:p ? Number(p) : null});
-    msg = 'Novo endereço no localizador de Ariquemes:\nEndereço: ' + n + '\nSetor: ' + g + '\nPosição: ' + (p || 'fim da lista');
-  }
-  saveExtra(ex);
-  addForm.classList.add('hidden');
-  document.querySelector('.seg').classList.add('hidden');
-  $('sentView').classList.remove('hidden');
-  $('mTitle').textContent = 'Pronto!';
-  $('sentText').textContent = msg;
-  $('waLink').href = 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(msg);
+function renderSectors(){
+  $('sectorLabel').textContent=data.length+' grupos · '+Object.keys(where).length+' ruas únicas';
+  $('sectorGrid').innerHTML='';
+  data.forEach((g,i)=>{
+    const b=document.createElement('button');b.type='button';b.className='sector-card';
+    b.innerHTML='<span class="pin">'+PIN+'</span><b>'+esc(g[0])+'</b><span>'+g[1].length+' rua(s)/localidade(s)</span>';
+    b.addEventListener('click',()=>{selected=String(i);$('sectorFilter').value=selected;$('search').value='';$('clearBtn').classList.remove('show');switchView('home');render();window.scrollTo({top:0,behavior:'smooth'})});
+    $('sectorGrid').appendChild(b);
+  });
+}
+function rowCard(group,name,extraButtons){
+  const d=document.createElement('div');d.className='row-card';
+  d.innerHTML='<div class="grow"><b>'+esc(name)+'</b><small>'+esc(group)+' · Ariquemes – RO</small>'+(tagsFor(group,name).length?'<div class="tags">'+tagsFor(group,name).map(t=>'<span class="tag '+t[0]+'">'+t[1]+'</span>').join('')+'</div>':'')+'</div>'+(extraButtons||'')+'<a class="act" target="_blank" rel="noopener noreferrer" href="'+mapUrl(group,name)+'" aria-label="Abrir no mapa">'+PIN+'</a>';
+  d.querySelector('.grow').addEventListener('click',()=>{const g=data.find(x=>x[0]===group);openDetail(group,name,g?g[1].indexOf(name)+1:0)});
+  return d;
+}
+function renderFavs(){
+  const list=$('favList');list.innerHTML='';
+  const valid=favs.filter(f=>data.some(g=>g[0]===f.group&&g[1].some(n=>norm(n)===norm(f.name))));
+  $('favLabel').textContent=valid.length+' favorito(s)';
+  if(!valid.length){list.innerHTML='<div class="empty"><b>Nenhum favorito ainda</b>Toque na estrela de uma rua para ela ficar aqui.</div>';return}
+  valid.forEach(f=>list.appendChild(rowCard(f.group,f.name,'<button type="button" class="act fav-on" aria-label="Remover dos favoritos">'+STAR+'</button>')));
+  list.querySelectorAll('.fav-on').forEach((b,i)=>b.addEventListener('click',()=>toggleFav(valid[i].group,valid[i].name)));
+}
+function reviewBlock(title,items){
+  const wrap=document.createElement('div');
+  wrap.innerHTML='<div class="section-head"><h2>'+esc(title)+'</h2><span>'+items.length+' item(ns)</span></div>';
+  const list=document.createElement('div');list.className='list';
+  if(!items.length)list.innerHTML='<div class="empty"><b>Nada aqui</b></div>';
+  items.forEach(it=>list.appendChild(rowCard(it.group,it.name)));
+  wrap.appendChild(list);return wrap;
+}
+function renderReview(){
+  const dup=[],check=[],bad=[];
+  data.forEach(g=>g[1].forEach(name=>{
+    if((where[name]||[]).length>1)dup.push({group:g[0],name});
+    if(TO_CHECK.has(name))check.push({group:g[0],name});
+    if(INCORRECT_GROUPS.includes(g[0]))bad.push({group:g[0],name});
+  }));
+  $('dupCount').textContent=new Set(dup.map(x=>x.name)).size;
+  $('checkCount').textContent=check.length;
+  $('badCount').textContent=bad.length;
+  const box=$('reviewLists');box.innerHTML='';
+  box.appendChild(reviewBlock('Duplicados entre setores',dup));
+  box.appendChild(reviewBlock('Conferir a grafia',check));
+  box.appendChild(reviewBlock('Marcados como incorretos',bad));
+}
+function renderRecents(){
+  const valid=recents.filter(f=>data.some(g=>g[0]===f.group&&g[1].some(n=>norm(n)===norm(f.name)))).slice(0,8);
+  $('recentWrap').classList.toggle('hidden',!valid.length);
+  $('recentChips').innerHTML='';
+  valid.forEach(f=>{
+    const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=f.name+' · '+f.group;
+    b.addEventListener('click',()=>goToSector(f.group,f.name));
+    $('recentChips').appendChild(b);
+  });
+}
+function renderMySub(){
+  $('myItemsSub').textContent=extras.addresses.length+' endereço(s) e '+extras.sectors.length+' setor(es) neste aparelho';
+}
+function goToSector(groupName,itemName){
+  const i=data.findIndex(g=>g[0]===groupName);if(i<0)return;
+  $('search').value='';$('clearBtn').classList.remove('show');quick='all';renderQuick();
+  selected=String(i);$('sectorFilter').value=selected;switchView('home');render();
+  const target=Array.from(document.querySelectorAll('li.street')).find(l=>l.dataset.group===groupName&&l.dataset.name===itemName);
+  if(target){target.scrollIntoView({behavior:'smooth',block:'center'});target.classList.add('hl');setTimeout(()=>target.classList.remove('hl'),2400)}
+}
+function toggleFav(group,name){
+  if(isFav(group,name)){favs=favs.filter(f=>!(f.group===group&&norm(f.name)===norm(name)));toast('Removido dos favoritos')}
+  else{favs.unshift({group,name});toast('Adicionado aos favoritos ★')}
+  saveStore('localizador_favs_v2',favs);render();if(detail&&detail.group===group&&detail.name===name)syncDetailFav();
+}
+function addRecent(group,name){
+  recents=[{group,name}].concat(recents.filter(f=>!(f.group===group&&norm(f.name)===norm(name)))).slice(0,12);
+  saveStore('localizador_recent_v2',recents);
+}
+function openModal(id){$(id).hidden=false;document.body.style.overflow='hidden'}
+function closeModal(id){$(id).hidden=true;document.body.style.overflow=''}
+document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>closeModal(b.dataset.close)));
+document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)closeModal(m.id)}));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.modal:not([hidden])').forEach(m=>closeModal(m.id))});
+function syncDetailFav(){$('dFav').textContent=isFav(detail.group,detail.name)?'★ Nos favoritos':'☆ Favoritar'}
+function openDetail(group,name,pos){
+  detail={group,name,pos};addRecent(group,name);
+  $('dTitle').textContent=name;
+  const others=(where[name]||[]).filter(x=>x!==group);
+  $('dMeta').innerHTML='<strong>'+esc(group)+'</strong> · Ariquemes – RO'+(pos?' · posição '+pos+' na lista do setor':'')+(others.length?'<br>Também aparece em: '+others.map(esc).join(', '):'');
+  $('dTags').innerHTML=tagsFor(group,name).map(t=>'<span class="tag '+t[0]+'">'+t[1]+'</span>').join('');
+  $('dMap').href=mapUrl(group,name);$('dRoute').href=routeUrl(group,name);$('dWaze').href=wazeUrl(group,name);
+  syncDetailFav();
+  $('dOthers').innerHTML=others.length?'<div class="section-head"><h2>Ver no outro setor</h2></div><div class="chips">'+others.map(o=>'<button type="button" class="chip" data-other="'+esc(o)+'">'+esc(o)+'</button>').join('')+'</div>':'';
+  $('dOthers').querySelectorAll('[data-other]').forEach(b=>b.addEventListener('click',()=>{closeModal('detailModal');goToSector(b.dataset.other,name)}));
+  openModal('detailModal');renderRecents();
+}
+$('dFav').addEventListener('click',()=>{if(detail)toggleFav(detail.group,detail.name)});
+function copyText(text,okMsg){
+  let done=false;
+  try{const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.focus();ta.select();done=document.execCommand('copy');ta.remove()}catch(e){}
+  if(done){toast(okMsg);return}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(()=>toast(okMsg)).catch(()=>toast('Não consegui copiar automaticamente'))}
+  else toast('Não consegui copiar automaticamente');
+}
+$('dCopy').addEventListener('click',()=>{if(detail)copyText(fullAddress(detail.group,detail.name),'Endereço copiado ✓')});
+$('dShare').addEventListener('click',async()=>{
+  if(!detail)return;
+  const text=fullAddress(detail.group,detail.name)+'\nMapa: '+mapUrl(detail.group,detail.name);
+  if(navigator.share){try{await navigator.share({title:detail.name,text})}catch(e){}}
+  else copyText(text,'Endereço e link copiados ✓');
 });
-
-$('sectorCount').textContent = data.length;
-$('itemCount').textContent = Object.keys(where).length;
-buildMenu();
-render();
+function switchView(name){
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='view-'+name));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('on',b.dataset.view===name));
+}
+document.querySelectorAll('.nav-btn').forEach(b=>b.addEventListener('click',()=>{switchView(b.dataset.view);window.scrollTo({top:0,behavior:'smooth'})}));
+$('search').addEventListener('input',()=>{$('clearBtn').classList.toggle('show',$('search').value.length>0);render()});
+$('clearBtn').addEventListener('click',()=>{$('search').value='';$('clearBtn').classList.remove('show');$('search').focus();render()});
+$('sectorFilter').addEventListener('change',e=>{selected=e.target.value;render()});
+document.querySelectorAll('.sort-chip').forEach(b=>{
+  b.classList.toggle('on',b.dataset.sort===sortMode);
+  b.addEventListener('click',()=>{sortMode=b.dataset.sort;lsSet('localizador_sort_v2',sortMode);document.querySelectorAll('.sort-chip').forEach(x=>x.classList.toggle('on',x===b));render()});
+});
+/* Tema */
+function applyTheme(choice){
+  if(choice==='light'||choice==='dark')document.documentElement.dataset.theme=choice;
+  else delete document.documentElement.dataset.theme;
+  lsSet('localizador_theme_v2',choice);
+  document.querySelectorAll('[data-theme-choice]').forEach(b=>b.classList.toggle('on',b.dataset.themeChoice===choice));
+  const dark=choice==='dark'||(choice==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  $('themeBtn').innerHTML=dark?'☀':'☾';
+  $('themeBtn').style.fontSize='19px';
+  document.querySelector('meta[name="theme-color"]').setAttribute('content',dark?'#08090c':'#f4f6f8');
+}
+let themeChoice=['light','dark'].includes(lsGet('localizador_theme_v2'))?lsGet('localizador_theme_v2'):'auto';
+applyTheme(themeChoice);
+document.querySelectorAll('[data-theme-choice]').forEach(b=>b.addEventListener('click',()=>{themeChoice=b.dataset.themeChoice;applyTheme(themeChoice)}));
+$('themeBtn').addEventListener('click',()=>{
+  const dark=document.documentElement.dataset.theme==='dark'||(!document.documentElement.dataset.theme&&matchMedia('(prefers-color-scheme: dark)').matches);
+  themeChoice=dark?'light':'dark';applyTheme(themeChoice);
+});
+/* Adicionar / editar */
+let addType='endereco',editing=null;
+function setType(t){
+  addType=t;
+  document.querySelectorAll('#addSeg button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  $('fAddr').classList.toggle('hidden',t!=='endereco');
+  $('fSector').classList.toggle('hidden',t!=='setor');
+  $('err').textContent='';
+}
+document.querySelectorAll('#addSeg button').forEach(b=>b.addEventListener('click',()=>setType(b.dataset.t)));
+function fillSectorSelect(){
+  $('aSector').innerHTML=data.map(g=>'<option value="'+esc(g[0])+'">'+esc(g[0])+'</option>').join('');
+}
+function openAdd(edit){
+  editing=edit||null;fillSectorSelect();
+  $('addForm').classList.remove('hidden');$('sentView').classList.add('hidden');$('addSeg').classList.toggle('hidden',!!editing);
+  $('aName').value='';$('aPos').value='';$('sName').value='';$('err').textContent='';
+  if(editing&&editing.kind==='address'){
+    $('mTitle').textContent='Editar endereço';setType('endereco');
+    $('aName').value=editing.name;$('aSector').value=editing.group;$('aPos').value=editing.pos||'';
+  }else if(editing&&editing.kind==='sector'){
+    $('mTitle').textContent='Editar setor';setType('setor');$('sName').value=editing.name;
+  }else{
+    $('mTitle').textContent='Adicionar';setType('endereco');
+    if(selected!=='')$('aSector').value=data[Number(selected)][0];
+  }
+  $('saveBtn').textContent=editing?'Salvar alterações':'Salvar';
+  openModal('addModal');
+  setTimeout(()=>$(addType==='setor'?'sName':'aName').focus(),60);
+}
+$('addBtn').addEventListener('click',()=>openAdd(null));
+$('doneBtn').addEventListener('click',()=>closeModal('addModal'));
+$('addForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  let msg='';
+  if(addType==='setor'){
+    const n=$('sName').value.trim();
+    if(!n){$('err').textContent='Informe o nome do setor.';return}
+    const clash=data.some(g=>norm(g[0])===norm(n)&&(!editing||norm(editing.name)!==norm(n)));
+    if(clash){$('err').textContent='Já existe um setor com esse nome.';return}
+    if(editing&&editing.kind==='sector'){
+      extras.sectors=extras.sectors.map(s=>norm(s)===norm(editing.name)?n:s);
+      extras.addresses.forEach(a=>{if(a.group===editing.name)a.group=n});
+      favs.forEach(f=>{if(f.group===editing.name)f.group=n});
+      recents.forEach(f=>{if(f.group===editing.name)f.group=n});
+      saveStore('localizador_favs_v2',favs);saveStore('localizador_recent_v2',recents);
+      msg='Setor renomeado para: '+n;
+    }else{
+      extras.sectors.push(n);
+      msg='Novo setor no localizador de Ariquemes:\nSetor: '+n;
+    }
+  }else{
+    const n=$('aName').value.trim(),g=$('aSector').value,p=$('aPos').value.trim();
+    if(!n){$('err').textContent='Informe o nome do endereço.';return}
+    const grp=data.find(x=>x[0]===g);
+    if(!grp){$('err').textContent='Escolha um setor.';return}
+    const clash=grp[1].some(x=>norm(x)===norm(n)&&(!editing||editing.group!==g||norm(editing.name)!==norm(n)));
+    if(clash){$('err').textContent='Este endereço já está nesse setor.';return}
+    if(p&&(!/^\d+$/.test(p)||Number(p)<1)){$('err').textContent='A posição deve ser um número inteiro maior que zero.';return}
+    const maxPos=grp[1].length+((editing&&editing.group===g)?0:1);
+    if(p&&Number(p)>maxPos){$('err').textContent='A posição máxima nesse setor é '+maxPos+'.';return}
+    if(editing&&editing.kind==='address'){
+      const i=extras.addresses.findIndex(a=>a.group===editing.group&&norm(a.name)===norm(editing.name));
+      if(i>=0)extras.addresses[i]={name:n,group:g,pos:p?Number(p):null};
+      favs.forEach(f=>{if(f.group===editing.group&&norm(f.name)===norm(editing.name)){f.group=g;f.name=n}});
+      recents.forEach(f=>{if(f.group===editing.group&&norm(f.name)===norm(editing.name)){f.group=g;f.name=n}});
+      saveStore('localizador_favs_v2',favs);saveStore('localizador_recent_v2',recents);
+      msg='Endereço atualizado:\nEndereço: '+n+'\nSetor: '+g;
+    }else{
+      extras.addresses.push({name:n,group:g,pos:p?Number(p):null});
+      msg='Novo endereço no localizador de Ariquemes:\nEndereço: '+n+'\nSetor: '+g+'\nPosição: '+(p||'fim da lista');
+    }
+  }
+  saveStore('localizador_extra',extras);
+  data=buildData();rebuildWhere();renderFilter();render();
+  if(editing){closeModal('addModal');toast('Alteração salva ✓');editing=null;return}
+  $('addForm').classList.add('hidden');$('addSeg').classList.add('hidden');$('sentView').classList.remove('hidden');
+  $('mTitle').textContent='Pronto!';
+  $('sentText').textContent=msg;
+  $('waLink').href='https://wa.me/'+WA_NUMBER+'?text='+encodeURIComponent(msg);
+});
+/* Meus adicionados */
+$('myItemsBtn').addEventListener('click',()=>{
+  $('lTitle').textContent='Meus adicionados';
+  const box=$('listBody');box.innerHTML='';
+  if(!extras.addresses.length&&!extras.sectors.length){
+    box.innerHTML='<div class="empty"><b>Nada adicionado ainda</b>Use o botão Adicionar para cadastrar uma rua ou setor.</div>';
+  }
+  extras.sectors.forEach(n=>{
+    const d=document.createElement('div');d.className='row-card';
+    d.innerHTML='<div class="grow"><b>'+esc(n)+'</b><small>Setor adicionado por mim</small></div><button type="button" class="mini-btn">Editar</button><button type="button" class="mini-btn" style="color:var(--red)">Excluir</button>';
+    const btns=d.querySelectorAll('button');
+    btns[0].addEventListener('click',()=>{closeModal('listModal');openAdd({kind:'sector',name:n})});
+    btns[1].addEventListener('click',()=>{
+      if(!confirm('Excluir o setor "'+n+'" e os endereços adicionados nele?'))return;
+      extras.sectors=extras.sectors.filter(s=>norm(s)!==norm(n));
+      extras.addresses=extras.addresses.filter(a=>a.group!==n);
+      saveStore('localizador_extra',extras);data=buildData();rebuildWhere();selected='';renderFilter();render();closeModal('listModal');toast('Setor excluído');
+    });
+    box.appendChild(d);
+  });
+  extras.addresses.forEach(a=>{
+    const d=document.createElement('div');d.className='row-card';
+    d.innerHTML='<div class="grow"><b>'+esc(a.name)+'</b><small>'+esc(a.group)+(a.pos?' · posição '+a.pos:'')+'</small></div><button type="button" class="mini-btn">Editar</button><button type="button" class="mini-btn" style="color:var(--red)">Excluir</button>';
+    const btns=d.querySelectorAll('button');
+    btns[0].addEventListener('click',()=>{closeModal('listModal');openAdd({kind:'address',name:a.name,group:a.group,pos:a.pos})});
+    btns[1].addEventListener('click',()=>{
+      if(!confirm('Excluir "'+a.name+'" dos meus adicionados?'))return;
+      extras.addresses=extras.addresses.filter(x=>!(x.group===a.group&&norm(x.name)===norm(a.name)));
+      saveStore('localizador_extra',extras);data=buildData();rebuildWhere();renderFilter();render();closeModal('listModal');toast('Endereço excluído');
+    });
+    box.appendChild(d);
+  });
+  openModal('listModal');
+});
+/* Backup */
+$('backupBtn').addEventListener('click',()=>{
+  const payload={app:'localizador-ruas-ariquemes',version:APP_VERSION,exportedAt:new Date().toISOString(),extras,favs,recents,theme:themeChoice,sort:sortMode};
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='Localizador_Ariquemes_backup_'+new Date().toISOString().slice(0,10)+'.json';
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  toast('Backup exportado ✓');
+});
+$('restoreBtn').addEventListener('click',()=>$('restoreFile').click());
+$('restoreFile').addEventListener('change',async e=>{
+  const file=e.target.files[0];e.target.value='';if(!file)return;
+  try{
+    const payload=JSON.parse(await file.text());
+    if(!payload||payload.app!=='localizador-ruas-ariquemes'||!payload.extras)throw new Error('formato');
+    if(!confirm('Restaurar este backup? Ele substitui adicionados, favoritos e recentes atuais.'))return;
+    extras={sectors:Array.isArray(payload.extras.sectors)?payload.extras.sectors.filter(x=>typeof x==='string'&&x.trim()):[],addresses:Array.isArray(payload.extras.addresses)?payload.extras.addresses.filter(a=>a&&typeof a.name==='string'&&typeof a.group==='string'):[]};
+    favs=cleanRefs(payload.favs);
+    recents=cleanRefs(payload.recents);
+    saveStore('localizador_extra',extras);saveStore('localizador_favs_v2',favs);saveStore('localizador_recent_v2',recents);
+    if(['auto','light','dark'].includes(payload.theme)){themeChoice=payload.theme;applyTheme(themeChoice)}
+    if(['original','az'].includes(payload.sort)){sortMode=payload.sort;lsSet('localizador_sort_v2',sortMode);document.querySelectorAll('.sort-chip').forEach(x=>x.classList.toggle('on',x.dataset.sort===sortMode))}
+    selected='';data=buildData();rebuildWhere();renderFilter();render();
+    toast('Backup restaurado ✓');
+  }catch(err){toast('Arquivo de backup inválido')}
+});
+$('clearRecentBtn').addEventListener('click',()=>{recents=[];saveStore('localizador_recent_v2',recents);renderRecents();toast('Recentes limpos')});
+$('helpBtn').addEventListener('click',()=>{
+  $('lTitle').textContent='Como usar';
+  $('listBody').innerHTML=
+   '<div class="note" style="margin:0"><strong>Pesquisar:</strong> digite parte do nome, com ou sem acento, ou cole o endereço completo (o número da casa é ignorado). Aceita abreviações como “Av.” e “R.”, o nome do setor e tolera um erro de digitação.</div>'+
+   '<div class="note" style="margin:0"><strong>Abrir a rua:</strong> toque no nome para ver mapa, rota, Waze, copiar e compartilhar. O número ao lado é a posição real na lista do setor.</div>'+
+   '<div class="note" style="margin:0"><strong>Favoritos e recentes:</strong> toque na estrela para favoritar; as últimas ruas abertas aparecem na tela inicial.</div>'+
+   '<div class="note" style="margin:0"><strong>Adicionar:</strong> cadastre rua ou setor; entra na lista na hora, neste aparelho, e você pode enviar a sugestão pelo WhatsApp. Em Mais → Meus adicionados dá para editar e excluir.</div>'+
+   '<div class="note" style="margin:0"><strong>Backup:</strong> em Mais, exporte antes de trocar de celular ou limpar o navegador.</div>';
+  openModal('listModal');
+});
+renderFilter();renderQuick();render();
+if('serviceWorker' in navigator&&location.protocol==='https:'){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
 </script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 # Localizador de Ruas de Ariquemes
 
-Versão atual: **v'+VERSION+'** (reformulação completa em 25/12/2026; correções da v2.0.1 na busca e nos links)
+Versão atual: **v'+VERSION+'** (reformulação completa em 25/12/2026; correções de busca das v2.0.1/v2.0.2)
 
 Pesquise ruas, setores e bairros de Ariquemes – RO, descubra em qual setor a rua fica e abra no Google Maps, na rota ou no Waze.
 
